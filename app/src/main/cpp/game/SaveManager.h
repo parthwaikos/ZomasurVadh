@@ -6,14 +6,21 @@
 namespace Game {
 
 struct SaveData {
-    uint32_t magic = 0x5A4F4D41; // 'ZOMA'
-    uint32_t version = 1;
+    uint32_t magic = 0x5A4F4D41;
+    uint32_t version = 2;
     int coins = 0;
     int currentLevel = 1;
     int unlockedLevels = 1;
     int selectedCharacter = 0;
     int highScore = 0;
     int totalKills = 0;
+    int totalDeaths = 0;
+    int totalMissionsCompleted = 0;
+    bool weaponUnlocked[6] = {false, true, false, false, false, false};
+    int inventoryItemCounts[6] = {0, 0, 0, 0, 0, 0};
+    float masterVolume = 1.0f;
+    float sfxVolume = 1.0f;
+    float controlSensitivity = 1.0f;
 };
 
 class SaveManager {

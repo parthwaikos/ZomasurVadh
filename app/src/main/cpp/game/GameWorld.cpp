@@ -1,4 +1,5 @@
 #include "GameWorld.h"
+#include "MissionManager.h"
 #include "AssetManager.h"
 #include "AudioManager.h"
 #include "Log.h"
@@ -52,8 +53,56 @@ bool GameWorld::init(int screenW, int screenH) {
         mTileMap.loadFromString(fallback);
     }
 
+    mMissionManager.init();
+    mTargetWaves = mMissionManager.getCurrentLevel().targetWaves;
+
     restart();
     return true;
+}
+
+void GameWorld::loadLevel(int levelIndex) {
+    mMissionManager.setCurrentLevel(levelIndex);
+    mMissionManager.resetObjectives();
+    const auto& level = mMissionManager.getCurrentLevel();
+    mTargetWaves = level.targetWaves;
+
+    bool loaded = mTileMap.loadFromFile(level.mapFile);
+    if (!loaded) {
+        LOGW("Failed to load map: %s", level.mapFile.c_str());
+        std::string fallback =
+            "########################################\n"
+            "#............Z.............Z..........E#\n"
+            "#.####.#######.#####.#######.#########.#\n"
+            "#.####.#.....#.#####.#.....#.#########.#\n"
+            "#.####.#..Z..#.#####.#..Z..#.#########.#\n"
+            "#.####.#.....#.......#.....#...........#\n"
+            "#......#######.#####.#######.#########.#\n"
+            "#.####.........#...#.........#.......#.#\n"
+            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
+            "#......#.....#.#~~~#.#.....#.#.#...#.#.#\n"
+            "#.####.#..Z..#.~~~~#.#..Z..#.#.#.Z.#.#.#\n"
+            "#.####.#.....#.#####.#.....#.#.#####.#.#\n"
+            "#......#######.......#######.#.......#.#\n"
+            "#.####.........#####.........#########.#\n"
+            "#.####.#######.#...#.#######...........#\n"
+            "#......#.....#.#.Z.#.#.....#.#########.#\n"
+            "#.####.#..Z..#.#####.#..Z..#.#.......#.#\n"
+            "#.####.#.....#.......#.....#.#.#####.#.#\n"
+            "#......#######.#####.#######.#.#...#.#.#\n"
+            "#.####.........#...#.........#.#.Z.#.#.#\n"
+            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
+            "#......#.....#.~~~~#.#.....#.#.......#.#\n"
+            "#.####.#..Z..#.~~~.#.#..Z..#.#########.#\n"
+            "#.####.#.....#.#...#.#.....#...........#\n"
+            "#......#######.#####.#######.#########.#\n"
+            "#.####.......................#.......#.#\n"
+            "#.####.#######.#####.#######.#.#####.#.#\n"
+            "#S.....#.....#.#...#.#.....#...#...#.#.#\n"
+            "#......#..Z..#.#.Z.#.#..Z..#####.Z.#.#.#\n"
+            "########################################\n";
+        mTileMap.loadFromString(fallback);
+    }
+    restart();
 }
 
 void GameWorld::restart() {
@@ -97,6 +146,13 @@ void GameWorld::startNextWave() {
     mTotalZombiesInWave = 5 + (mCurrentWave - 1) * 3;
     mZombiesRemainingInWave = mTotalZombiesInWave;
 
+    const auto& level = mMissionManager.getCurrentLevel();
+    if (level.hasBoss && mCurrentWave == level.bossWave) {
+        // Last zombie of boss wave is a boss
+        // Already handled by type selection in spawnNextWaveZombie
+    }
+    mMissionManager.updateObjective(MissionObjective::Type::SURVIVE_WAVES, 1);
+
     LOGI("Starting Wave %d (%d zombies incoming)", mCurrentWave, mTotalZombiesInWave);
 }
 
@@ -106,7 +162,10 @@ void GameWorld::spawnNextWaveZombie() {
     // Choose zombie type based on current wave
     ZombieType type = ZombieType::NORMAL;
 
-    if (mCurrentWave >= 8 && mZombiesRemainingInWave == 1) {
+    const auto& level = mMissionManager.getCurrentLevel();
+    if (level.hasBoss && mCurrentWave == level.bossWave && mZombiesRemainingInWave == 1) {
+        type = ZombieType::BOSS;
+    } else if (mCurrentWave >= 8 && mZombiesRemainingInWave == 1) {
         type = ZombieType::BOSS;
     } else if (mCurrentWave >= 7 && Engine::randomFloat(0.0f, 1.0f) < 0.20f) {
         type = ZombieType::ELITE;
@@ -254,6 +313,9 @@ void GameWorld::update(float dt) {
     for (auto& zombie : mZombies) {
         if (zombie && !zombie->isAlive() && zombie->isActive()) {
             zombie->setActive(false);
+            if (zombie->getType() == ZombieType::BOSS) {
+                mMissionManager.updateObjective(MissionObjective::Type::DEFEAT_BOSS, 1);
+            }
             onZombieDeath(zombie->getCenter());
         }
     }
@@ -333,6 +395,7 @@ void GameWorld::checkCollisions() {
 
 void GameWorld::onZombieDeath(const Engine::Vec2& position) {
     mZombiesKilled++;
+    mMissionManager.updateObjective(MissionObjective::Type::KILL_ZOMBIES, 1);
 
     float r = Engine::randomFloat(0.0f, 1.0f);
     if (r < 0.25f) {
@@ -345,19 +408,22 @@ void GameWorld::onZombieDeath(const Engine::Vec2& position) {
 }
 
 void GameWorld::checkMissionObjectives() {
-    if (mCurrentWave >= mTargetWaves) {
-        mObjectiveComplete = true;
+    // Check if player reaches an exit point
+    Engine::Vec2 playerCenter = mPlayer.getCenter();
+    bool atExit = false;
+    for (const auto& exit : mTileMap.getExitPoints()) {
+        if (playerCenter.distance(exit) <= 60.0f) {
+            atExit = true;
+            mMissionManager.updateObjective(MissionObjective::Type::REACH_EXIT, 1);
+            break;
+        }
     }
 
-    if (mObjectiveComplete) {
-        // Player must reach an exit point
-        Engine::Vec2 playerCenter = mPlayer.getCenter();
-        for (const auto& exit : mTileMap.getExitPoints()) {
-            if (playerCenter.distance(exit) <= 60.0f) {
-                mMissionComplete = true;
-                LOGI("Mission Complete! Pune Level 1 conquered!");
-                break;
-            }
+    if (mMissionManager.areAllObjectivesComplete()) {
+        mObjectiveComplete = true;
+        if (atExit) {
+            mMissionComplete = true;
+            LOGI("Mission Complete! %s conquered!", mMissionManager.getCurrentLevel().name.c_str());
         }
     }
 }

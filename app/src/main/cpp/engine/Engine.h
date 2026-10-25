@@ -98,6 +98,9 @@ private:
     Game::SaveData mSaveData;
     std::string mSaveFilePath;
 
+    int mSelectedCharacter = 0;
+    int mUnlockedLevels = 1;
+
     float mAccumulator = 0.0f;
     static constexpr float FIXED_TIMESTEP = 1.0f / 60.0f;
 };

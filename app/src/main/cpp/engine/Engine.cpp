@@ -17,7 +17,14 @@ bool Engine::init(struct android_app* app) {
 
     if (mApp->activity && mApp->activity->internalDataPath) {
         mSaveFilePath = Game::SaveManager::getDefaultSavePath(mApp->activity->internalDataPath);
-        mMenuScreen.setHasSaveData(Game::SaveManager::hasSaveFile(mSaveFilePath));
+        bool hasSave = Game::SaveManager::hasSaveFile(mSaveFilePath);
+        mMenuScreen.setHasSaveData(hasSave);
+        if (hasSave) {
+            mSaveData = Game::SaveManager::load(mSaveFilePath);
+            mUnlockedLevels = std::max(1, mSaveData.unlockedLevels);
+            mSelectedCharacter = mSaveData.selectedCharacter;
+            mMenuScreen.setSelectedCharacter(mSelectedCharacter);
+        }
     }
 
     LOGI("Engine initialized with android_app %p", mApp);
@@ -176,9 +183,15 @@ void Engine::fixedUpdate(float dt) {
         mWorld.update(dt);
 
         if (mWorld.isGameOver()) {
+            mSaveData.totalDeaths++;
             setState(Game::GameState::GAME_OVER);
         } else if (mWorld.isMissionComplete()) {
             setState(Game::GameState::MISSION_COMPLETE);
+            int currentLevel = mWorld.getMissionManager().getCurrentLevelIndex() + 1;
+            if (currentLevel >= mUnlockedLevels && mUnlockedLevels < mWorld.getMissionManager().getLevelCount()) {
+                mUnlockedLevels = currentLevel + 1;
+            }
+            mSaveData.totalMissionsCompleted++;
             saveGameProgress();
         } else if (mGameUI.isPausePressed()) {
             setState(Game::GameState::PAUSED);
@@ -199,6 +212,8 @@ void Engine::update(float dt) {
         }
 
         case Game::GameState::MAIN_MENU:
+        case Game::GameState::CHARACTER_SELECT:
+        case Game::GameState::LEVEL_SELECT:
         case Game::GameState::PAUSED:
         case Game::GameState::GAME_OVER:
         case Game::GameState::MISSION_COMPLETE:
@@ -252,6 +267,14 @@ void Engine::render() {
             mMenuScreen.renderMainMenu(mRenderer, mWidth, mHeight);
             break;
         }
+
+        case Game::GameState::CHARACTER_SELECT:
+            mMenuScreen.renderCharacterSelect(mRenderer, mWidth, mHeight);
+            break;
+
+        case Game::GameState::LEVEL_SELECT:
+            mMenuScreen.renderLevelSelect(mRenderer, mWidth, mHeight, mUnlockedLevels);
+            break;
 
         case Game::GameState::PLAYING: {
             mWorld.render(mRenderer);
@@ -339,12 +362,37 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                     UI::MenuAction act = mMenuScreen.handleTouch(mCurrentState, x, y, mWidth, mHeight);
                     switch (act) {
                         case UI::MenuAction::NEW_GAME:
-                            mWorld.restart();
-                            setState(Game::GameState::PLAYING);
+                            setState(Game::GameState::CHARACTER_SELECT);
                             break;
                         case UI::MenuAction::CONTINUE:
                             loadGameProgress();
                             setState(Game::GameState::PLAYING);
+                            break;
+                        case UI::MenuAction::SELECT_MALE:
+                            mSelectedCharacter = 0;
+                            mWorld.getPlayer().setColor(0.2f, 0.85f, 0.3f, 1.0f);
+                            setState(Game::GameState::LEVEL_SELECT);
+                            break;
+                        case UI::MenuAction::SELECT_FEMALE:
+                            mSelectedCharacter = 1;
+                            mWorld.getPlayer().setColor(0.25f, 0.6f, 0.95f, 1.0f);
+                            setState(Game::GameState::LEVEL_SELECT);
+                            break;
+                        case UI::MenuAction::SELECT_LEVEL_1:
+                            mWorld.loadLevel(0);
+                            setState(Game::GameState::PLAYING);
+                            break;
+                        case UI::MenuAction::SELECT_LEVEL_2:
+                            if (mUnlockedLevels >= 2) { mWorld.loadLevel(1); setState(Game::GameState::PLAYING); }
+                            break;
+                        case UI::MenuAction::SELECT_LEVEL_3:
+                            if (mUnlockedLevels >= 3) { mWorld.loadLevel(2); setState(Game::GameState::PLAYING); }
+                            break;
+                        case UI::MenuAction::SELECT_LEVEL_4:
+                            if (mUnlockedLevels >= 4) { mWorld.loadLevel(3); setState(Game::GameState::PLAYING); }
+                            break;
+                        case UI::MenuAction::BACK:
+                            setState(Game::GameState::MAIN_MENU);
                             break;
                         case UI::MenuAction::SETTINGS:
                             break;
@@ -365,8 +413,15 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                             setState(Game::GameState::MAIN_MENU);
                             break;
                         case UI::MenuAction::NEXT_MISSION:
-                            mWorld.restart();
-                            setState(Game::GameState::PLAYING);
+                            if (mWorld.getMissionManager().advanceToNextLevel()) {
+                                mWorld.loadLevel(mWorld.getMissionManager().getCurrentLevelIndex());
+                                setState(Game::GameState::PLAYING);
+                            } else {
+                                setState(Game::GameState::MAIN_MENU);
+                            }
+                            break;
+                        case UI::MenuAction::OPEN_SHOP:
+                            setState(Game::GameState::SHOP);
                             break;
                         case UI::MenuAction::NONE:
                         default:
@@ -459,7 +514,9 @@ void Engine::saveGameProgress() {
     if (mSaveFilePath.empty()) return;
 
     mSaveData.coins = mWorld.getCoins();
-    mSaveData.currentLevel = 1;
+    mSaveData.currentLevel = mWorld.getMissionManager().getCurrentLevelIndex() + 1;
+    mSaveData.unlockedLevels = mUnlockedLevels;
+    mSaveData.selectedCharacter = mSelectedCharacter;
     mSaveData.totalKills += mWorld.getZombiesKilled();
     if (mWorld.getZombiesKilled() > mSaveData.highScore) {
         mSaveData.highScore = mWorld.getZombiesKilled();
@@ -473,8 +530,18 @@ void Engine::loadGameProgress() {
     if (mSaveFilePath.empty()) return;
 
     mSaveData = Game::SaveManager::load(mSaveFilePath);
-    mWorld.restart();
+    mUnlockedLevels = std::max(1, mSaveData.unlockedLevels);
+    mSelectedCharacter = mSaveData.selectedCharacter;
+    mMenuScreen.setSelectedCharacter(mSelectedCharacter);
+
+    int levelIndex = std::clamp(mSaveData.currentLevel - 1, 0, mWorld.getMissionManager().getLevelCount() - 1);
+    mWorld.loadLevel(levelIndex);
     mWorld.getPlayer().addCoins(mSaveData.coins);
+    if (mSelectedCharacter == 1) {
+        mWorld.getPlayer().setColor(0.25f, 0.6f, 0.95f, 1.0f);
+    } else {
+        mWorld.getPlayer().setColor(0.2f, 0.85f, 0.3f, 1.0f);
+    }
 }
 
 } // namespace Engine

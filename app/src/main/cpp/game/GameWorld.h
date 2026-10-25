@@ -7,6 +7,7 @@
 #include "TileMap.h"
 #include "CollisionSystem.h"
 #include "Renderer.h"
+#include "MissionManager.h"
 #include <vector>
 #include <memory>
 
@@ -19,6 +20,7 @@ public:
 
     bool init(int screenW, int screenH);
     void restart();
+    void loadLevel(int levelIndex);
 
     void update(float dt);
     void render(Engine::Renderer& renderer);
@@ -39,6 +41,8 @@ public:
     bool isObjectiveComplete() const { return mObjectiveComplete; }
     bool isGameOver() const { return mGameOver; }
     bool isMissionComplete() const { return mMissionComplete; }
+    const MissionManager& getMissionManager() const { return mMissionManager; }
+    MissionManager& getMissionManager() { return mMissionManager; }
 
 private:
     void checkCollisions();
@@ -52,6 +56,7 @@ private:
     std::vector<Projectile> mProjectiles;
     std::vector<Pickup> mPickups;
     TileMap mTileMap;
+    MissionManager mMissionManager;
 
     Engine::Vec2 mCameraPos{0.0f, 0.0f};
     float mCameraZoom = 1.0f;
