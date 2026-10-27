@@ -216,13 +216,17 @@ void GameWorld::handlePlayerInput(const Engine::Vec2& moveDir, bool sprint,
 
     if (fire) {
         std::vector<ProjectileData> projs = mPlayer.shoot();
-        for (const auto& p : projs) {
-            mProjectiles.emplace_back(p.origin, p.direction, p.speed, p.damage, p.range);
+        if (!projs.empty()) {
+            Engine::AudioManager::getInstance().playSound(Engine::SoundId::SHOOT);
+            for (const auto& p : projs) {
+                mProjectiles.emplace_back(p.origin, p.direction, p.speed, p.damage, p.range);
+            }
         }
     }
 
     if (reload) {
         mPlayer.reload();
+        Engine::AudioManager::getInstance().playSound(Engine::SoundId::RELOAD);
     }
 
     if (switchWeapon) {
@@ -389,12 +393,14 @@ void GameWorld::checkCollisions() {
 
         if (playerBounds.intersects(pickup.getBounds())) {
             pickup.apply(mPlayer);
+            Engine::AudioManager::getInstance().playSound(Engine::SoundId::PICKUP);
         }
     }
 }
 
 void GameWorld::onZombieDeath(const Engine::Vec2& position) {
     mZombiesKilled++;
+    Engine::AudioManager::getInstance().playSound(Engine::SoundId::ZOMBIE_DEATH);
     mMissionManager.updateObjective(MissionObjective::Type::KILL_ZOMBIES, 1);
 
     float r = Engine::randomFloat(0.0f, 1.0f);

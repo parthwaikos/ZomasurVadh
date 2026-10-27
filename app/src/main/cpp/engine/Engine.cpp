@@ -217,6 +217,8 @@ void Engine::update(float dt) {
         case Game::GameState::PAUSED:
         case Game::GameState::GAME_OVER:
         case Game::GameState::MISSION_COMPLETE:
+        case Game::GameState::SHOP:
+        case Game::GameState::SETTINGS:
             break;
 
         case Game::GameState::PLAYING: {
@@ -274,6 +276,14 @@ void Engine::render() {
 
         case Game::GameState::LEVEL_SELECT:
             mMenuScreen.renderLevelSelect(mRenderer, mWidth, mHeight, mUnlockedLevels);
+            break;
+
+        case Game::GameState::SHOP:
+            mMenuScreen.renderShop(mRenderer, mWidth, mHeight, mWorld.getCoins(), mShop);
+            break;
+
+        case Game::GameState::SETTINGS:
+            mMenuScreen.renderSettings(mRenderer, mWidth, mHeight, AudioManager::getInstance().getMasterVolume());
             break;
 
         case Game::GameState::PLAYING: {
@@ -392,9 +402,15 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                             if (mUnlockedLevels >= 4) { mWorld.loadLevel(3); setState(Game::GameState::PLAYING); }
                             break;
                         case UI::MenuAction::BACK:
-                            setState(Game::GameState::MAIN_MENU);
+                            if (mCurrentState == Game::GameState::SHOP || mCurrentState == Game::GameState::SETTINGS) {
+                                setState(mPreviousState);
+                            } else {
+                                setState(Game::GameState::MAIN_MENU);
+                            }
                             break;
                         case UI::MenuAction::SETTINGS:
+                            mPreviousState = mCurrentState;
+                            setState(Game::GameState::SETTINGS);
                             break;
                         case UI::MenuAction::EXIT:
                             mIsRunning = false;
@@ -421,7 +437,61 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                             }
                             break;
                         case UI::MenuAction::OPEN_SHOP:
+                            mPreviousState = mCurrentState;
                             setState(Game::GameState::SHOP);
+                            break;
+                        case UI::MenuAction::TOGGLE_SOUND: {
+                            float vol = AudioManager::getInstance().getMasterVolume();
+                            AudioManager::getInstance().setMasterVolume(vol > 0.01f ? 0.0f : 1.0f);
+                            break;
+                        }
+                        case UI::MenuAction::BUY_WEAPON_SHOTGUN:
+                            if (mShop.canBuyWeapon(Game::WeaponType::SHOTGUN, mWorld.getCoins())) {
+                                mWorld.getPlayer().addCoins(-mShop.getWeaponPrice(Game::WeaponType::SHOTGUN));
+                                mShop.unlockWeapon(Game::WeaponType::SHOTGUN);
+                                mWorld.getPlayer().addWeapon(Game::Weapon::createWeapon(Game::WeaponType::SHOTGUN));
+                                AudioManager::getInstance().playSound(SoundId::PICKUP);
+                            }
+                            break;
+                        case UI::MenuAction::BUY_WEAPON_RIFLE:
+                            if (mShop.canBuyWeapon(Game::WeaponType::ASSAULT_RIFLE, mWorld.getCoins())) {
+                                mWorld.getPlayer().addCoins(-mShop.getWeaponPrice(Game::WeaponType::ASSAULT_RIFLE));
+                                mShop.unlockWeapon(Game::WeaponType::ASSAULT_RIFLE);
+                                mWorld.getPlayer().addWeapon(Game::Weapon::createWeapon(Game::WeaponType::ASSAULT_RIFLE));
+                                AudioManager::getInstance().playSound(SoundId::PICKUP);
+                            }
+                            break;
+                        case UI::MenuAction::BUY_WEAPON_SNIPER:
+                            if (mShop.canBuyWeapon(Game::WeaponType::SNIPER, mWorld.getCoins())) {
+                                mWorld.getPlayer().addCoins(-mShop.getWeaponPrice(Game::WeaponType::SNIPER));
+                                mShop.unlockWeapon(Game::WeaponType::SNIPER);
+                                mWorld.getPlayer().addWeapon(Game::Weapon::createWeapon(Game::WeaponType::SNIPER));
+                                AudioManager::getInstance().playSound(SoundId::PICKUP);
+                            }
+                            break;
+                        case UI::MenuAction::BUY_WEAPON_LMG:
+                            if (mShop.canBuyWeapon(Game::WeaponType::LMG, mWorld.getCoins())) {
+                                mWorld.getPlayer().addCoins(-mShop.getWeaponPrice(Game::WeaponType::LMG));
+                                mShop.unlockWeapon(Game::WeaponType::LMG);
+                                mWorld.getPlayer().addWeapon(Game::Weapon::createWeapon(Game::WeaponType::LMG));
+                                AudioManager::getInstance().playSound(SoundId::PICKUP);
+                            }
+                            break;
+                        case UI::MenuAction::BUY_ITEM_HEALTH:
+                            if (mWorld.getCoins() >= 50) {
+                                mWorld.getPlayer().addCoins(-50);
+                                mWorld.getPlayer().heal(50.0f);
+                                AudioManager::getInstance().playSound(SoundId::PICKUP);
+                            }
+                            break;
+                        case UI::MenuAction::BUY_ITEM_AMMO:
+                            if (mWorld.getCoins() >= 30) {
+                                mWorld.getPlayer().addCoins(-30);
+                                if (mWorld.getPlayer().getCurrentWeapon()) {
+                                    mWorld.getPlayer().getCurrentWeapon()->addAmmo(60);
+                                }
+                                AudioManager::getInstance().playSound(SoundId::RELOAD);
+                            }
                             break;
                         case UI::MenuAction::NONE:
                         default:

@@ -1,5 +1,6 @@
 #include "MenuScreen.h"
 #include "AudioManager.h"
+#include "Shop.h"
 #include <algorithm>
 
 namespace UI {
@@ -315,12 +316,200 @@ void MenuScreen::renderLevelSelect(Engine::Renderer& renderer, int screenW, int 
         }
     }
 
+    // Back and Shop buttons
+    float btnBW = 160.0f;
+    float btnBH = 45.0f;
+    float backX = cx - 180.0f;
+    float shopX = cx + 20.0f;
+    float bottomY = startY + 4.0f * spacing + 15.0f;
+    if (bottomY + btnBH > h - 15.0f) bottomY = h - 60.0f;
+
+    // Back button
+    renderer.drawRect(backX, bottomY, btnBW, btnBH, 0.45f, 0.2f, 0.2f, 0.9f);
+    renderer.drawRect(backX, bottomY, btnBW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+
+    // Shop button
+    renderer.drawRect(shopX, bottomY, btnBW, btnBH, 0.85f, 0.65f, 0.15f, 0.9f);
+    renderer.drawRect(shopX, bottomY, btnBW, 3.0f, 0.95f, 0.85f, 0.35f, 1.0f);
+    renderer.drawRect(shopX + 15.0f, bottomY + 14.0f, btnBW - 30.0f, 17.0f, 0.65f, 0.45f, 0.10f, 0.9f);
+
+    renderer.endScreenSpace();
+}
+
+void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH, int playerCoins, const Game::Shop& shop) {
+    renderer.beginScreenSpace();
+
+    float w = static_cast<float>(screenW);
+    float h = static_cast<float>(screenH);
+    float cx = w * 0.5f;
+
+    // Background
+    renderer.drawRect(0.0f, 0.0f, w, h, 0.06f, 0.07f, 0.09f, 1.0f);
+
+    // Title Bar
+    float titleW = 460.0f;
+    float titleH = 65.0f;
+    float titleX = cx - titleW * 0.5f;
+    float titleY = h * 0.06f;
+
+    renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
+    renderer.drawRect(titleX, titleY, titleW, titleH, 0.75f, 0.50f, 0.10f, 1.0f);
+    renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+
+    // Player Coins Bar at top right
+    float coinBarW = 180.0f;
+    float coinBarH = 40.0f;
+    float coinBarX = w - coinBarW - 30.0f;
+    float coinBarY = h * 0.075f;
+    renderer.drawRect(coinBarX, coinBarY, coinBarW, coinBarH, 0.15f, 0.18f, 0.22f, 0.95f);
+    renderer.drawRect(coinBarX, coinBarY, 8.0f, coinBarH, 0.95f, 0.8f, 0.1f, 1.0f);
+    float coinFill = Engine::clamp(static_cast<float>(playerCoins) / 1000.0f, 0.05f, 1.0f);
+    renderer.drawRect(coinBarX + 16.0f, coinBarY + 12.0f, (coinBarW - 26.0f) * coinFill, 16.0f, 0.95f, 0.75f, 0.15f, 0.85f);
+
+    // 4 Weapon Purchase Cards in 2 columns:
+    float cardW = 320.0f;
+    float cardH = 95.0f;
+    float leftColX = cx - cardW - 20.0f;
+    float rightColX = cx + 20.0f;
+    float row1Y = h * 0.20f;
+    float row2Y = h * 0.38f;
+
+    struct WeaponCardLayout {
+        float x, y;
+        Game::WeaponType type;
+        int price;
+    };
+
+    WeaponCardLayout wCards[4] = {
+        {leftColX, row1Y, Game::WeaponType::SHOTGUN, 400},
+        {rightColX, row1Y, Game::WeaponType::ASSAULT_RIFLE, 500},
+        {leftColX, row2Y, Game::WeaponType::SNIPER, 750},
+        {rightColX, row2Y, Game::WeaponType::LMG, 1000}
+    };
+
+    for (const auto& card : wCards) {
+        bool unlocked = shop.isWeaponUnlocked(card.type);
+        bool canBuy = !unlocked && (playerCoins >= card.price);
+
+        renderer.drawRect(card.x, card.y, cardW, cardH, 0.14f, 0.16f, 0.20f, 0.95f);
+
+        if (unlocked) {
+            renderer.drawRect(card.x, card.y, 10.0f, cardH, 0.2f, 0.85f, 0.3f, 1.0f);
+        } else if (canBuy) {
+            renderer.drawRect(card.x, card.y, 10.0f, cardH, 0.95f, 0.75f, 0.15f, 1.0f);
+        } else {
+            renderer.drawRect(card.x, card.y, 10.0f, cardH, 0.5f, 0.2f, 0.2f, 1.0f);
+        }
+
+        renderer.drawRect(card.x + 20.0f, card.y + 12.0f, 70.0f, cardH - 24.0f, 0.22f, 0.26f, 0.32f, 0.9f);
+
+        float badgeW = 100.0f;
+        float badgeH = 34.0f;
+        float badgeX = card.x + cardW - badgeW - 15.0f;
+        float badgeY = card.y + (cardH - badgeH) * 0.5f;
+
+        if (unlocked) {
+            renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.15f, 0.45f, 0.20f, 0.9f);
+        } else if (canBuy) {
+            renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.85f, 0.65f, 0.15f, 0.9f);
+            renderer.drawRect(badgeX, badgeY, badgeW, 2.0f, 1.0f, 0.9f, 0.3f, 1.0f);
+        } else {
+            renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.30f, 0.20f, 0.20f, 0.7f);
+        }
+    }
+
+    // Item consumables
+    float itemRowY = h * 0.58f;
+    float itemCardH = 80.0f;
+
+    // Health Pack
+    renderer.drawRect(leftColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(leftColX, itemRowY, 10.0f, itemCardH, 0.85f, 0.2f, 0.2f, 1.0f);
+    renderer.drawRect(leftColX + 20.0f, itemRowY + 15.0f, 50.0f, itemCardH - 30.0f, 0.80f, 0.15f, 0.15f, 0.9f);
+    float hBadgeX = leftColX + cardW - 115.0f;
+    float hBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;
+    float hAlpha = (playerCoins >= 50) ? 0.9f : 0.4f;
+    renderer.drawRect(hBadgeX, hBadgeY, 100.0f, 34.0f, 0.2f, 0.65f, 0.25f, hAlpha);
+
+    // Ammo Pack
+    renderer.drawRect(rightColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(rightColX, itemRowY, 10.0f, itemCardH, 0.2f, 0.5f, 0.9f, 1.0f);
+    renderer.drawRect(rightColX + 20.0f, itemRowY + 15.0f, 50.0f, itemCardH - 30.0f, 0.20f, 0.45f, 0.85f, 0.9f);
+    float aBadgeX = rightColX + cardW - 115.0f;
+    float aBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;
+    float aAlpha = (playerCoins >= 30) ? 0.9f : 0.4f;
+    renderer.drawRect(aBadgeX, aBadgeY, 100.0f, 34.0f, 0.2f, 0.65f, 0.25f, aAlpha);
+
     // Back button
     float backW = 200.0f;
     float backH = 45.0f;
     float backX = cx - backW * 0.5f;
-    float backY = startY + 4.0f * spacing + 15.0f;
-    if (backY + backH > h - 15.0f) backY = h - 60.0f;
+    float backY = h * 0.82f;
+    renderer.drawRect(backX, backY, backW, backH, 0.45f, 0.2f, 0.2f, 0.9f);
+    renderer.drawRect(backX, backY, backW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+
+    renderer.endScreenSpace();
+}
+
+void MenuScreen::renderSettings(Engine::Renderer& renderer, int screenW, int screenH, float masterVolume) {
+    renderer.beginScreenSpace();
+
+    float w = static_cast<float>(screenW);
+    float h = static_cast<float>(screenH);
+    float cx = w * 0.5f;
+
+    // Background
+    renderer.drawRect(0.0f, 0.0f, w, h, 0.06f, 0.07f, 0.09f, 1.0f);
+
+    // Title Bar
+    float titleW = 460.0f;
+    float titleH = 65.0f;
+    float titleX = cx - titleW * 0.5f;
+    float titleY = h * 0.10f;
+
+    renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
+    renderer.drawRect(titleX, titleY, titleW, titleH, 0.35f, 0.38f, 0.45f, 1.0f);
+    renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+
+    // Audio Setting Button: Sound FX toggle
+    float settingW = 440.0f;
+    float settingH = 60.0f;
+    float settingX = cx - settingW * 0.5f;
+    float audioY = h * 0.32f;
+
+    renderer.drawRect(settingX, audioY, settingW, settingH, 0.14f, 0.16f, 0.20f, 0.95f);
+    bool soundOn = (masterVolume > 0.01f);
+    renderer.drawRect(settingX, audioY, 12.0f, settingH, soundOn ? 0.2f : 0.8f, soundOn ? 0.8f : 0.2f, 0.2f, 1.0f);
+
+    // Audio status badge
+    float badgeW = 120.0f;
+    float badgeH = 38.0f;
+    float badgeX = settingX + settingW - badgeW - 20.0f;
+    float badgeY = audioY + (settingH - badgeH) * 0.5f;
+    if (soundOn) {
+        renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.2f, 0.65f, 0.3f, 0.9f);
+    } else {
+        renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.65f, 0.2f, 0.2f, 0.9f);
+    }
+
+    // Controls Info Card
+    float controlsY = h * 0.48f;
+    renderer.drawRect(settingX, controlsY, settingW, 85.0f, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(settingX, controlsY, 12.0f, 85.0f, 0.3f, 0.6f, 0.95f, 1.0f);
+    renderer.drawCircle(settingX + 45.0f, controlsY + 42.0f, 22.0f, 0.25f, 0.3f, 0.4f, 0.8f);
+    renderer.drawCircle(settingX + settingW - 45.0f, controlsY + 42.0f, 22.0f, 0.7f, 0.25f, 0.25f, 0.8f);
+
+    // About/Credits Card
+    float aboutY = h * 0.67f;
+    renderer.drawRect(settingX, aboutY, settingW, 55.0f, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(settingX, aboutY, 12.0f, 55.0f, 0.9f, 0.75f, 0.2f, 1.0f);
+    renderer.drawRect(settingX + 30.0f, aboutY + 22.0f, settingW - 60.0f, 12.0f, 0.45f, 0.48f, 0.55f, 0.7f);
+
+    // Back button
+    float backW = 200.0f;
+    float backH = 45.0f;
+    float backX = cx - backW * 0.5f;
+    float backY = h * 0.83f;
     renderer.drawRect(backX, backY, backW, backH, 0.45f, 0.2f, 0.2f, 0.9f);
     renderer.drawRect(backX, backY, backW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
 
@@ -421,14 +610,20 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
                 }
             }
 
-            float backW = 200.0f;
-            float backH = 45.0f;
-            float backX = cx - backW * 0.5f;
-            float backY = startY + 4.0f * spacing + 15.0f;
-            if (backY + backH > h - 15.0f) backY = h - 60.0f;
-            if (Engine::Rect(backX, backY, backW, backH).contains(x, y)) {
+            float btnBW = 160.0f;
+            float btnBH = 45.0f;
+            float backX = cx - 180.0f;
+            float shopX = cx + 20.0f;
+            float bottomY = startY + 4.0f * spacing + 15.0f;
+            if (bottomY + btnBH > h - 15.0f) bottomY = h - 60.0f;
+
+            if (Engine::Rect(backX, bottomY, btnBW, btnBH).contains(x, y)) {
                 Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
                 return MenuAction::BACK;
+            }
+            if (Engine::Rect(shopX, bottomY, btnBW, btnBH).contains(x, y)) {
+                Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
+                return MenuAction::OPEN_SHOP;
             }
             break;
         }
@@ -453,6 +648,71 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
             if (Engine::Rect(btnX, startY + spacing * 2.0f, btnW, btnH).contains(x, y)) {
                 Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
                 return MenuAction::MAIN_MENU;
+            }
+            break;
+        }
+
+        case Game::GameState::SHOP: {
+            float cardW = 320.0f;
+            float cardH = 95.0f;
+            float leftColX = cx - cardW - 20.0f;
+            float rightColX = cx + 20.0f;
+            float row1Y = h * 0.20f;
+            float row2Y = h * 0.38f;
+
+            if (Engine::Rect(leftColX, row1Y, cardW, cardH).contains(x, y)) {
+                return MenuAction::BUY_WEAPON_SHOTGUN;
+            }
+            if (Engine::Rect(rightColX, row1Y, cardW, cardH).contains(x, y)) {
+                return MenuAction::BUY_WEAPON_RIFLE;
+            }
+            if (Engine::Rect(leftColX, row2Y, cardW, cardH).contains(x, y)) {
+                return MenuAction::BUY_WEAPON_SNIPER;
+            }
+            if (Engine::Rect(rightColX, row2Y, cardW, cardH).contains(x, y)) {
+                return MenuAction::BUY_WEAPON_LMG;
+            }
+
+            // Consumables
+            float itemRowY = h * 0.58f;
+            float itemCardH = 80.0f;
+            if (Engine::Rect(leftColX, itemRowY, cardW, itemCardH).contains(x, y)) {
+                return MenuAction::BUY_ITEM_HEALTH;
+            }
+            if (Engine::Rect(rightColX, itemRowY, cardW, itemCardH).contains(x, y)) {
+                return MenuAction::BUY_ITEM_AMMO;
+            }
+
+            // Back button
+            float backW = 200.0f;
+            float backH = 45.0f;
+            float backX = cx - backW * 0.5f;
+            float backY = h * 0.82f;
+            if (Engine::Rect(backX, backY, backW, backH).contains(x, y)) {
+                Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
+                return MenuAction::BACK;
+            }
+            break;
+        }
+
+        case Game::GameState::SETTINGS: {
+            float settingW = 440.0f;
+            float settingH = 60.0f;
+            float settingX = cx - settingW * 0.5f;
+            float audioY = h * 0.32f;
+
+            if (Engine::Rect(settingX, audioY, settingW, settingH).contains(x, y)) {
+                Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
+                return MenuAction::TOGGLE_SOUND;
+            }
+
+            float backW = 200.0f;
+            float backH = 45.0f;
+            float backX = cx - backW * 0.5f;
+            float backY = h * 0.83f;
+            if (Engine::Rect(backX, backY, backW, backH).contains(x, y)) {
+                Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
+                return MenuAction::BACK;
             }
             break;
         }

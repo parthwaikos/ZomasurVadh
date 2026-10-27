@@ -16,6 +16,7 @@
 #include "GameUI.h"
 #include "MenuScreen.h"
 #include "SaveManager.h"
+#include "Shop.h"
 
 namespace Engine {
 
@@ -87,11 +88,13 @@ private:
     bool mSurfaceLost = false;
 
     Game::GameState mCurrentState = Game::GameState::SPLASH;
+    Game::GameState mPreviousState = Game::GameState::MAIN_MENU;
     float mSplashTimer = 0.0f;
 
     Renderer mRenderer;
     Timer mTimer;
     Game::GameWorld mWorld;
+    Game::Shop mShop;
     UI::GameUI mGameUI;
     UI::MenuScreen mMenuScreen;
 

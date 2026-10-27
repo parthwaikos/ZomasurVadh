@@ -29,7 +29,14 @@ enum class MenuAction {
     SELECT_LEVEL_3,
     SELECT_LEVEL_4,
     OPEN_SHOP,
-    BACK
+    BACK,
+    BUY_WEAPON_SHOTGUN,
+    BUY_WEAPON_RIFLE,
+    BUY_WEAPON_SNIPER,
+    BUY_WEAPON_LMG,
+    BUY_ITEM_HEALTH,
+    BUY_ITEM_AMMO,
+    TOGGLE_SOUND
 };
 
 class MenuScreen {
@@ -49,6 +56,8 @@ public:
     void renderMissionComplete(Engine::Renderer& renderer, int screenW, int screenH, int kills, int waves, int coins);
     void renderCharacterSelect(Engine::Renderer& renderer, int screenW, int screenH);
     void renderLevelSelect(Engine::Renderer& renderer, int screenW, int screenH, int unlockedLevels);
+    void renderShop(Engine::Renderer& renderer, int screenW, int screenH, int playerCoins, const Game::Shop& shop);
+    void renderSettings(Engine::Renderer& renderer, int screenW, int screenH, float masterVolume);
 
     MenuAction handleTouch(Game::GameState currentState, float x, float y, int screenW, int screenH);
 
