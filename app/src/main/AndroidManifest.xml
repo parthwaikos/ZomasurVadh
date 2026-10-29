@@ -17,6 +17,9 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode"
             android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.ZomasurVadh">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="zomasurvadh" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
