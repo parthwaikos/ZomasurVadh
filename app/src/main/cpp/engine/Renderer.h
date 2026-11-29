@@ -35,6 +35,14 @@ public:
     void drawCircle(float cx, float cy, float radius, float r, float g, float b, float a, int segments = 16);
     void drawLine(float x1, float y1, float x2, float y2, float r, float g, float b, float a, float width = 2.0f);
 
+    void drawText(const std::string& text, float x, float y, float size,
+                  float r, float g, float b, float a = 1.0f, bool centerX = false);
+    void drawTextWithShadow(const std::string& text, float x, float y, float size,
+                            float r, float g, float b, float a = 1.0f,
+                            bool centerX = false, float shadowOffset = 2.0f);
+    float getTextWidth(const std::string& text, float size) const;
+    float getTextHeight(float size) const;
+
     int getScreenWidth() const { return mScreenWidth; }
     int getScreenHeight() const { return mScreenHeight; }
 

@@ -261,6 +261,10 @@ void Engine::render() {
             // Inner brand stripe
             mRenderer.drawRect(logoX + 20.0f, logoY + logoH - 18.0f, logoW - 40.0f, 6.0f, 1.0f, 0.9f, 0.3f, 1.0f);
 
+            mRenderer.drawTextWithShadow("ZOMASUR VADH", w * 0.5f, logoY + 28.0f, 4.2f, 1.0f, 0.95f, 0.25f, 1.0f, true);
+            mRenderer.drawTextWithShadow("THE DEAD RISE. INDIA FIGHTS BACK.", w * 0.5f, logoY + 74.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+            mRenderer.drawTextWithShadow("INITIALIZING NATIVE ENGINE...", w * 0.5f, h * 0.82f, 2.0f, 0.6f, 0.7f, 0.8f, 0.8f, true);
+
             mRenderer.endScreenSpace();
             break;
         }

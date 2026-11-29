@@ -30,6 +30,10 @@ void MenuScreen::renderMainMenu(Engine::Renderer& renderer, int screenW, int scr
     // Title inner decorative stripe
     renderer.drawRect(titleX + 15.0f, titleY + titleH - 12.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
 
+    // Title Text
+    renderer.drawTextWithShadow("ZOMASUR VADH", cx, titleY + 16.0f, 4.0f, 1.0f, 0.90f, 0.25f, 1.0f, true);
+    renderer.drawTextWithShadow("THE DEAD RISE. INDIA FIGHTS BACK.", cx, titleY + 54.0f, 1.8f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+
     // Buttons
     float btnW = 340.0f;
     float btnH = 55.0f;
@@ -40,6 +44,7 @@ void MenuScreen::renderMainMenu(Engine::Renderer& renderer, int screenW, int scr
     // 1. "New Game"
     renderer.drawRect(btnX, startY, btnW, btnH, 0.18f, 0.55f, 0.25f, 0.9f);
     renderer.drawRect(btnX, startY, btnW, 3.0f, 0.30f, 0.80f, 0.40f, 1.0f);
+    renderer.drawTextWithShadow("NEW GAME", cx, startY + 18.0f, 2.6f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // 2. "Continue"
     float contAlpha = mHasSaveData ? 0.9f : 0.35f;
@@ -47,14 +52,17 @@ void MenuScreen::renderMainMenu(Engine::Renderer& renderer, int screenW, int scr
     if (mHasSaveData) {
         renderer.drawRect(btnX, startY + spacing, btnW, 3.0f, 0.35f, 0.60f, 0.95f, 1.0f);
     }
+    renderer.drawTextWithShadow("CONTINUE", cx, startY + spacing + 18.0f, 2.6f, 1.0f, 1.0f, 1.0f, contAlpha, true);
 
     // 3. "Settings"
     renderer.drawRect(btnX, startY + spacing * 2.0f, btnW, btnH, 0.35f, 0.38f, 0.45f, 0.9f);
     renderer.drawRect(btnX, startY + spacing * 2.0f, btnW, 3.0f, 0.55f, 0.58f, 0.65f, 1.0f);
+    renderer.drawTextWithShadow("SETTINGS", cx, startY + spacing * 2.0f + 18.0f, 2.6f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // 4. "Exit"
     renderer.drawRect(btnX, startY + spacing * 3.0f, btnW, btnH, 0.65f, 0.20f, 0.20f, 0.9f);
     renderer.drawRect(btnX, startY + spacing * 3.0f, btnW, 3.0f, 0.85f, 0.35f, 0.35f, 1.0f);
+    renderer.drawTextWithShadow("EXIT", cx, startY + spacing * 3.0f + 18.0f, 2.6f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -80,6 +88,7 @@ void MenuScreen::renderPauseMenu(Engine::Renderer& renderer, int screenW, int sc
 
     // Pause Title
     renderer.drawRect(dialogX + 30.0f, dialogY + 20.0f, dialogW - 60.0f, 40.0f, 0.30f, 0.35f, 0.45f, 0.9f);
+    renderer.drawTextWithShadow("GAME PAUSED", cx, dialogY + 28.0f, 2.6f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Buttons
     float btnW = 320.0f;
@@ -90,10 +99,15 @@ void MenuScreen::renderPauseMenu(Engine::Renderer& renderer, int screenW, int sc
 
     // Resume
     renderer.drawRect(btnX, startY, btnW, btnH, 0.20f, 0.60f, 0.30f, 0.9f);
+    renderer.drawTextWithShadow("RESUME", cx, startY + 16.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+
     // Restart
     renderer.drawRect(btnX, startY + spacing, btnW, btnH, 0.75f, 0.50f, 0.15f, 0.9f);
+    renderer.drawTextWithShadow("RESTART MISSION", cx, startY + spacing + 16.0f, 2.2f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+
     // Main Menu
     renderer.drawRect(btnX, startY + spacing * 2.0f, btnW, btnH, 0.55f, 0.20f, 0.20f, 0.9f);
+    renderer.drawTextWithShadow("MAIN MENU", cx, startY + spacing * 2.0f + 16.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -116,6 +130,7 @@ void MenuScreen::renderGameOver(Engine::Renderer& renderer, int screenW, int scr
 
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.95f, 0.1f, 0.1f, 0.95f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.65f, 0.08f, 0.08f, 1.0f);
+    renderer.drawTextWithShadow("YOU HAVE DIED", cx, titleY + 22.0f, 3.6f, 1.0f, 0.9f, 0.9f, 1.0f, true);
 
     // Stats display
     float statsW = 380.0f;
@@ -128,14 +143,17 @@ void MenuScreen::renderGameOver(Engine::Renderer& renderer, int screenW, int scr
     // Kills bar (red)
     float killPct = Engine::clamp(static_cast<float>(kills) / 40.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 20.0f, (statsW - 40.0f) * killPct, 18.0f, 0.85f, 0.2f, 0.2f, 0.9f);
+    renderer.drawTextWithShadow("ZOMBIES KILLED: " + std::to_string(kills), statsX + 25.0f, statsY + 22.0f, 1.8f, 1.0f, 1.0f, 1.0f, 1.0f);
 
     // Waves bar (orange)
     float wavePct = Engine::clamp(static_cast<float>(waves) / 10.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 54.0f, (statsW - 40.0f) * wavePct, 18.0f, 0.90f, 0.5f, 0.1f, 0.9f);
+    renderer.drawTextWithShadow("WAVES SURVIVED: " + std::to_string(waves), statsX + 25.0f, statsY + 56.0f, 1.8f, 1.0f, 1.0f, 1.0f, 1.0f);
 
     // Coins bar (gold)
     float coinPct = Engine::clamp(static_cast<float>(coins) / 300.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 88.0f, (statsW - 40.0f) * coinPct, 18.0f, 0.95f, 0.8f, 0.1f, 0.9f);
+    renderer.drawTextWithShadow("COINS COLLECTED: " + std::to_string(coins), statsX + 25.0f, statsY + 90.0f, 1.8f, 1.0f, 0.9f, 0.2f, 1.0f);
 
     // Buttons
     float btnW = 320.0f;
@@ -144,8 +162,10 @@ void MenuScreen::renderGameOver(Engine::Renderer& renderer, int screenW, int scr
 
     // Retry button
     renderer.drawRect(btnX, h * 0.60f, btnW, btnH, 0.20f, 0.60f, 0.30f, 0.9f);
+    renderer.drawTextWithShadow("RETRY", cx, h * 0.60f + 18.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     // Main Menu button
     renderer.drawRect(btnX, h * 0.72f, btnW, btnH, 0.35f, 0.35f, 0.40f, 0.9f);
+    renderer.drawTextWithShadow("MAIN MENU", cx, h * 0.72f + 18.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -168,6 +188,7 @@ void MenuScreen::renderMissionComplete(Engine::Renderer& renderer, int screenW, 
 
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.3f, 0.95f, 0.4f, 0.95f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.12f, 0.65f, 0.25f, 1.0f);
+    renderer.drawTextWithShadow("MISSION ACCOMPLISHED!", cx, titleY + 24.0f, 3.2f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Stats display
     float statsW = 380.0f;
@@ -180,14 +201,17 @@ void MenuScreen::renderMissionComplete(Engine::Renderer& renderer, int screenW, 
     // Kills bar (red)
     float killPct = Engine::clamp(static_cast<float>(kills) / 40.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 20.0f, (statsW - 40.0f) * killPct, 18.0f, 0.85f, 0.2f, 0.2f, 0.9f);
+    renderer.drawTextWithShadow("ZOMBIES PURGED: " + std::to_string(kills), statsX + 25.0f, statsY + 22.0f, 1.8f, 1.0f, 1.0f, 1.0f, 1.0f);
 
     // Waves bar (orange)
     float wavePct = Engine::clamp(static_cast<float>(waves) / 10.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 54.0f, (statsW - 40.0f) * wavePct, 18.0f, 0.90f, 0.5f, 0.1f, 0.9f);
+    renderer.drawTextWithShadow("WAVES CLEARED: " + std::to_string(waves), statsX + 25.0f, statsY + 56.0f, 1.8f, 1.0f, 1.0f, 1.0f, 1.0f);
 
     // Coins bar (gold)
     float coinPct = Engine::clamp(static_cast<float>(coins) / 300.0f, 0.05f, 1.0f);
     renderer.drawRect(statsX + 20.0f, statsY + 88.0f, (statsW - 40.0f) * coinPct, 18.0f, 0.95f, 0.8f, 0.1f, 0.9f);
+    renderer.drawTextWithShadow("MISSION REWARD: +" + std::to_string(coins) + " COINS", statsX + 25.0f, statsY + 90.0f, 1.8f, 1.0f, 0.9f, 0.2f, 1.0f);
 
     // Buttons
     float btnW = 320.0f;
@@ -196,8 +220,10 @@ void MenuScreen::renderMissionComplete(Engine::Renderer& renderer, int screenW, 
 
     // Next Mission button
     renderer.drawRect(btnX, h * 0.60f, btnW, btnH, 0.18f, 0.55f, 0.85f, 0.9f);
+    renderer.drawTextWithShadow("NEXT MISSION", cx, h * 0.60f + 18.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     // Main Menu button
     renderer.drawRect(btnX, h * 0.72f, btnW, btnH, 0.35f, 0.35f, 0.40f, 0.9f);
+    renderer.drawTextWithShadow("MAIN MENU", cx, h * 0.72f + 18.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -212,7 +238,7 @@ void MenuScreen::renderCharacterSelect(Engine::Renderer& renderer, int screenW, 
     // Dark background
     renderer.drawRect(0.0f, 0.0f, w, h, 0.06f, 0.07f, 0.09f, 1.0f);
 
-    // Title bar at top (colored rect representing "SELECT SURVIVOR")
+    // Title bar at top
     float titleW = 480.0f;
     float titleH = 75.0f;
     float titleX = cx - titleW * 0.5f;
@@ -221,30 +247,43 @@ void MenuScreen::renderCharacterSelect(Engine::Renderer& renderer, int screenW, 
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.18f, 0.35f, 0.55f, 1.0f);
     renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+    renderer.drawTextWithShadow("SELECT SURVIVOR", cx, titleY + 24.0f, 3.2f, 1.0f, 0.9f, 0.3f, 1.0f, true);
 
     // Two side-by-side rectangles (character cards):
-    float cardW = 160.0f;
-    float cardH = 200.0f;
+    float cardW = 180.0f;
+    float cardH = 220.0f;
 
-    // Left (male): green rect at (screenW*0.25-80, screenH*0.4, 160, 200) with smaller green indicator
-    float maleX = w * 0.25f - 80.0f;
-    float maleY = h * 0.4f;
+    // Left (male): Vikram
+    float maleX = w * 0.28f - cardW * 0.5f;
+    float maleY = h * 0.38f;
 
     float maleAlpha = (mSelectedCharacter == 0) ? 1.0f : 0.4f;
     renderer.drawRect(maleX - 3.0f, maleY - 3.0f, cardW + 6.0f, cardH + 6.0f, 0.2f, 0.9f, 0.35f, maleAlpha);
     renderer.drawRect(maleX, maleY, cardW, cardH, 0.12f, 0.28f, 0.16f, 0.95f);
-    renderer.drawRect(maleX + 35.0f, maleY + 30.0f, 90.0f, 90.0f, 0.2f, 0.85f, 0.3f, 1.0f);
-    renderer.drawRect(maleX + 15.0f, maleY + 145.0f, cardW - 30.0f, 25.0f, 0.18f, 0.55f, 0.25f, 0.9f);
+    renderer.drawRect(maleX + 45.0f, maleY + 20.0f, 90.0f, 75.0f, 0.2f, 0.85f, 0.3f, 0.8f);
+    renderer.drawTextWithShadow("VIKRAM", maleX + cardW * 0.5f, maleY + 110.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+    renderer.drawTextWithShadow("SOLDIER", maleX + cardW * 0.5f, maleY + 135.0f, 1.8f, 0.7f, 0.9f, 0.7f, 1.0f, true);
+    renderer.drawTextWithShadow("+20% HP", maleX + cardW * 0.5f, maleY + 158.0f, 1.8f, 0.3f, 1.0f, 0.4f, 1.0f, true);
+    
+    float mBadgeY = maleY + cardH - 32.0f;
+    renderer.drawRect(maleX + 15.0f, mBadgeY, cardW - 30.0f, 24.0f, 0.18f, 0.55f, 0.25f, 0.9f);
+    renderer.drawTextWithShadow((mSelectedCharacter == 0) ? "[ACTIVE]" : "SELECT", maleX + cardW * 0.5f, mBadgeY + 6.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
-    // Right (female): blue rect at (screenW*0.75-80, screenH*0.4, 160, 200) with smaller blue indicator
-    float femaleX = w * 0.75f - 80.0f;
-    float femaleY = h * 0.4f;
+    // Right (female): Priya
+    float femaleX = w * 0.72f - cardW * 0.5f;
+    float femaleY = h * 0.38f;
 
     float femaleAlpha = (mSelectedCharacter == 1) ? 1.0f : 0.4f;
     renderer.drawRect(femaleX - 3.0f, femaleY - 3.0f, cardW + 6.0f, cardH + 6.0f, 0.3f, 0.65f, 0.95f, femaleAlpha);
     renderer.drawRect(femaleX, femaleY, cardW, cardH, 0.12f, 0.20f, 0.35f, 0.95f);
-    renderer.drawRect(femaleX + 35.0f, femaleY + 30.0f, 90.0f, 90.0f, 0.25f, 0.6f, 0.95f, 1.0f);
-    renderer.drawRect(femaleX + 15.0f, femaleY + 145.0f, cardW - 30.0f, 25.0f, 0.20f, 0.45f, 0.75f, 0.9f);
+    renderer.drawRect(femaleX + 45.0f, femaleY + 20.0f, 90.0f, 75.0f, 0.25f, 0.6f, 0.95f, 0.8f);
+    renderer.drawTextWithShadow("PRIYA", femaleX + cardW * 0.5f, femaleY + 110.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+    renderer.drawTextWithShadow("SPEC-OPS", femaleX + cardW * 0.5f, femaleY + 135.0f, 1.8f, 0.6f, 0.85f, 1.0f, 1.0f, true);
+    renderer.drawTextWithShadow("+15% SPEED", femaleX + cardW * 0.5f, femaleY + 158.0f, 1.8f, 0.4f, 0.8f, 1.0f, 1.0f, true);
+
+    float fBadgeY = femaleY + cardH - 32.0f;
+    renderer.drawRect(femaleX + 15.0f, fBadgeY, cardW - 30.0f, 24.0f, 0.20f, 0.45f, 0.75f, 0.9f);
+    renderer.drawTextWithShadow((mSelectedCharacter == 1) ? "[ACTIVE]" : "SELECT", femaleX + cardW * 0.5f, fBadgeY + 6.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Back button
     float backW = 200.0f;
@@ -253,6 +292,7 @@ void MenuScreen::renderCharacterSelect(Engine::Renderer& renderer, int screenW, 
     float backY = h * 0.85f;
     renderer.drawRect(backX, backY, backW, backH, 0.45f, 0.2f, 0.2f, 0.9f);
     renderer.drawRect(backX, backY, backW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+    renderer.drawTextWithShadow("BACK", cx, backY + 14.0f, 2.3f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -277,22 +317,25 @@ void MenuScreen::renderLevelSelect(Engine::Renderer& renderer, int screenW, int 
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.55f, 0.15f, 0.18f, 1.0f);
     renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+    renderer.drawTextWithShadow("SELECT CAMPAIGN REGION", cx, titleY + 20.0f, 2.8f, 1.0f, 0.9f, 0.3f, 1.0f, true);
 
-    // 4 level buttons stacked vertically, each 400x60, centered:
-    float btnW = 400.0f;
-    float btnH = 60.0f;
+    // 4 level buttons stacked vertically, each 460x55, centered:
+    float btnW = 460.0f;
+    float btnH = 55.0f;
     float btnX = cx - btnW * 0.5f;
-    float startY = h * 0.24f;
-    float spacing = 75.0f;
+    float startY = h * 0.22f;
+    float spacing = 70.0f;
 
-    struct LevelColor {
+    struct LevelInfo {
         float r, g, b;
+        const char* name;
+        const char* threat;
     };
-    LevelColor colors[4] = {
-        {0.20f, 0.80f, 0.30f}, // Level 1: difficulty indicator green
-        {0.90f, 0.85f, 0.20f}, // Level 2: yellow indicator
-        {0.95f, 0.50f, 0.15f}, // Level 3: orange indicator
-        {0.90f, 0.20f, 0.20f}  // Level 4: red indicator
+    LevelInfo levels[4] = {
+        {0.20f, 0.80f, 0.30f, "1. PUNE - FALLEN CITY", "THREAT: LOW"},
+        {0.90f, 0.85f, 0.20f, "2. MUMBAI - QUARANTINE ZONE", "THREAT: MED"},
+        {0.95f, 0.50f, 0.15f, "3. MUNNAR - SECRET LAB", "THREAT: HIGH"},
+        {0.90f, 0.20f, 0.20f, "4. MANALI - LAST STAND", "THREAT: EXTREME"}
     };
 
     for (int i = 0; i < 4; ++i) {
@@ -303,16 +346,18 @@ void MenuScreen::renderLevelSelect(Engine::Renderer& renderer, int screenW, int 
         renderer.drawRect(btnX, y, btnW, btnH, 0.15f, 0.18f, 0.22f, 0.95f);
 
         // Difficulty indicator bar on left
-        renderer.drawRect(btnX, y, 16.0f, btnH, colors[i].r, colors[i].g, colors[i].b, 1.0f);
+        renderer.drawRect(btnX, y, 16.0f, btnH, levels[i].r, levels[i].g, levels[i].b, 1.0f);
 
-        // Name area
-        renderer.drawRect(btnX + 30.0f, y + 10.0f, btnW - 50.0f, btnH - 20.0f, 0.22f, 0.26f, 0.32f, 0.85f);
-        renderer.drawRect(btnX + 45.0f, y + 18.0f, 120.0f, btnH - 36.0f, colors[i].r * 0.8f, colors[i].g * 0.8f, colors[i].b * 0.8f, 0.9f);
-
-        // Locked levels: gray overlay
-        if (!isUnlocked) {
-            renderer.drawRect(btnX, y, btnW, btnH, 0.04f, 0.04f, 0.05f, 0.75f);
-            renderer.drawRect(btnX + btnW - 48.0f, y + 18.0f, 24.0f, 24.0f, 0.45f, 0.45f, 0.50f, 0.9f);
+        // Name and threat text
+        renderer.drawTextWithShadow(levels[i].name, btnX + 30.0f, y + 12.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+        
+        if (isUnlocked) {
+            renderer.drawTextWithShadow(levels[i].threat, btnX + 30.0f, y + 33.0f, 1.5f, levels[i].r, levels[i].g, levels[i].b, 1.0f, false);
+            renderer.drawTextWithShadow("[START]", btnX + btnW - 35.0f, y + 20.0f, 2.0f, 0.3f, 0.9f, 0.4f, 1.0f, true);
+        } else {
+            // Locked levels: gray overlay
+            renderer.drawRect(btnX, y, btnW, btnH, 0.04f, 0.04f, 0.05f, 0.70f);
+            renderer.drawTextWithShadow("[LOCKED]", btnX + btnW - 45.0f, y + 20.0f, 1.8f, 0.7f, 0.7f, 0.7f, 1.0f, true);
         }
     }
 
@@ -327,11 +372,12 @@ void MenuScreen::renderLevelSelect(Engine::Renderer& renderer, int screenW, int 
     // Back button
     renderer.drawRect(backX, bottomY, btnBW, btnBH, 0.45f, 0.2f, 0.2f, 0.9f);
     renderer.drawRect(backX, bottomY, btnBW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+    renderer.drawTextWithShadow("BACK", backX + btnBW * 0.5f, bottomY + 14.0f, 2.2f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Shop button
     renderer.drawRect(shopX, bottomY, btnBW, btnBH, 0.85f, 0.65f, 0.15f, 0.9f);
     renderer.drawRect(shopX, bottomY, btnBW, 3.0f, 0.95f, 0.85f, 0.35f, 1.0f);
-    renderer.drawRect(shopX + 15.0f, bottomY + 14.0f, btnBW - 30.0f, 17.0f, 0.65f, 0.45f, 0.10f, 0.9f);
+    renderer.drawTextWithShadow("ARMORY SHOP", shopX + btnBW * 0.5f, bottomY + 14.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -350,41 +396,44 @@ void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH
     float titleW = 460.0f;
     float titleH = 65.0f;
     float titleX = cx - titleW * 0.5f;
-    float titleY = h * 0.06f;
+    float titleY = h * 0.05f;
 
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.75f, 0.50f, 0.10f, 1.0f);
     renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+    renderer.drawTextWithShadow("ARMORY & REQUISITIONS", cx, titleY + 20.0f, 2.8f, 1.0f, 0.95f, 0.3f, 1.0f, true);
 
     // Player Coins Bar at top right
     float coinBarW = 180.0f;
-    float coinBarH = 40.0f;
-    float coinBarX = w - coinBarW - 30.0f;
-    float coinBarY = h * 0.075f;
+    float coinBarH = 38.0f;
+    float coinBarX = w - coinBarW - 25.0f;
+    float coinBarY = h * 0.06f;
     renderer.drawRect(coinBarX, coinBarY, coinBarW, coinBarH, 0.15f, 0.18f, 0.22f, 0.95f);
     renderer.drawRect(coinBarX, coinBarY, 8.0f, coinBarH, 0.95f, 0.8f, 0.1f, 1.0f);
-    float coinFill = Engine::clamp(static_cast<float>(playerCoins) / 1000.0f, 0.05f, 1.0f);
-    renderer.drawRect(coinBarX + 16.0f, coinBarY + 12.0f, (coinBarW - 26.0f) * coinFill, 16.0f, 0.95f, 0.75f, 0.15f, 0.85f);
+    char coinStr[32];
+    snprintf(coinStr, sizeof(coinStr), "COINS: %d", playerCoins);
+    renderer.drawTextWithShadow(coinStr, coinBarX + coinBarW * 0.5f, coinBarY + 11.0f, 2.0f, 1.0f, 0.85f, 0.2f, 1.0f, true);
 
     // 4 Weapon Purchase Cards in 2 columns:
     float cardW = 320.0f;
     float cardH = 95.0f;
-    float leftColX = cx - cardW - 20.0f;
-    float rightColX = cx + 20.0f;
-    float row1Y = h * 0.20f;
-    float row2Y = h * 0.38f;
+    float leftColX = cx - cardW - 15.0f;
+    float rightColX = cx + 15.0f;
+    float row1Y = h * 0.18f;
+    float row2Y = h * 0.36f;
 
     struct WeaponCardLayout {
         float x, y;
         Game::WeaponType type;
+        const char* name;
         int price;
     };
 
     WeaponCardLayout wCards[4] = {
-        {leftColX, row1Y, Game::WeaponType::SHOTGUN, 400},
-        {rightColX, row1Y, Game::WeaponType::ASSAULT_RIFLE, 500},
-        {leftColX, row2Y, Game::WeaponType::SNIPER, 750},
-        {rightColX, row2Y, Game::WeaponType::LMG, 1000}
+        {leftColX, row1Y, Game::WeaponType::SHOTGUN, "SHOTGUN", 400},
+        {rightColX, row1Y, Game::WeaponType::ASSAULT_RIFLE, "ASSAULT RIFLE", 500},
+        {leftColX, row2Y, Game::WeaponType::SNIPER, "SNIPER RIFLE", 750},
+        {rightColX, row2Y, Game::WeaponType::LMG, "HEAVY LMG", 1000}
     };
 
     for (const auto& card : wCards) {
@@ -401,44 +450,57 @@ void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH
             renderer.drawRect(card.x, card.y, 10.0f, cardH, 0.5f, 0.2f, 0.2f, 1.0f);
         }
 
-        renderer.drawRect(card.x + 20.0f, card.y + 12.0f, 70.0f, cardH - 24.0f, 0.22f, 0.26f, 0.32f, 0.9f);
+        // Weapon name & price text
+        renderer.drawTextWithShadow(card.name, card.x + 25.0f, card.y + 20.0f, 2.2f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+        char priceStr[32];
+        snprintf(priceStr, sizeof(priceStr), "PRICE: %d C", card.price);
+        renderer.drawTextWithShadow(priceStr, card.x + 25.0f, card.y + 52.0f, 1.8f, 0.95f, 0.80f, 0.25f, 1.0f, false);
 
-        float badgeW = 100.0f;
+        float badgeW = 95.0f;
         float badgeH = 34.0f;
         float badgeX = card.x + cardW - badgeW - 15.0f;
         float badgeY = card.y + (cardH - badgeH) * 0.5f;
 
         if (unlocked) {
             renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.15f, 0.45f, 0.20f, 0.9f);
+            renderer.drawTextWithShadow("OWNED", badgeX + badgeW * 0.5f, badgeY + 9.0f, 1.8f, 0.4f, 1.0f, 0.5f, 1.0f, true);
         } else if (canBuy) {
             renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.85f, 0.65f, 0.15f, 0.9f);
             renderer.drawRect(badgeX, badgeY, badgeW, 2.0f, 1.0f, 0.9f, 0.3f, 1.0f);
+            renderer.drawTextWithShadow("BUY", badgeX + badgeW * 0.5f, badgeY + 9.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
         } else {
             renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.30f, 0.20f, 0.20f, 0.7f);
+            renderer.drawTextWithShadow("LOCKED", badgeX + badgeW * 0.5f, badgeY + 9.0f, 1.8f, 0.7f, 0.7f, 0.7f, 1.0f, true);
         }
     }
 
     // Item consumables
-    float itemRowY = h * 0.58f;
+    float itemRowY = h * 0.56f;
     float itemCardH = 80.0f;
 
     // Health Pack
     renderer.drawRect(leftColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
     renderer.drawRect(leftColX, itemRowY, 10.0f, itemCardH, 0.85f, 0.2f, 0.2f, 1.0f);
-    renderer.drawRect(leftColX + 20.0f, itemRowY + 15.0f, 50.0f, itemCardH - 30.0f, 0.80f, 0.15f, 0.15f, 0.9f);
-    float hBadgeX = leftColX + cardW - 115.0f;
+    renderer.drawTextWithShadow("MEDIKIT (+50 HP)", leftColX + 25.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("COST: 50 COINS", leftColX + 25.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
+    
+    float hBadgeX = leftColX + cardW - 105.0f;
     float hBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;
     float hAlpha = (playerCoins >= 50) ? 0.9f : 0.4f;
-    renderer.drawRect(hBadgeX, hBadgeY, 100.0f, 34.0f, 0.2f, 0.65f, 0.25f, hAlpha);
+    renderer.drawRect(hBadgeX, hBadgeY, 90.0f, 34.0f, 0.2f, 0.65f, 0.25f, hAlpha);
+    renderer.drawTextWithShadow("BUY", hBadgeX + 45.0f, hBadgeY + 9.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Ammo Pack
     renderer.drawRect(rightColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
     renderer.drawRect(rightColX, itemRowY, 10.0f, itemCardH, 0.2f, 0.5f, 0.9f, 1.0f);
-    renderer.drawRect(rightColX + 20.0f, itemRowY + 15.0f, 50.0f, itemCardH - 30.0f, 0.20f, 0.45f, 0.85f, 0.9f);
-    float aBadgeX = rightColX + cardW - 115.0f;
+    renderer.drawTextWithShadow("AMMO CRATE (+60 RDS)", rightColX + 25.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("COST: 30 COINS", rightColX + 25.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
+    
+    float aBadgeX = rightColX + cardW - 105.0f;
     float aBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;
     float aAlpha = (playerCoins >= 30) ? 0.9f : 0.4f;
-    renderer.drawRect(aBadgeX, aBadgeY, 100.0f, 34.0f, 0.2f, 0.65f, 0.25f, aAlpha);
+    renderer.drawRect(aBadgeX, aBadgeY, 90.0f, 34.0f, 0.2f, 0.65f, 0.25f, aAlpha);
+    renderer.drawTextWithShadow("BUY", aBadgeX + 45.0f, aBadgeY + 9.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     // Back button
     float backW = 200.0f;
@@ -447,6 +509,7 @@ void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH
     float backY = h * 0.82f;
     renderer.drawRect(backX, backY, backW, backH, 0.45f, 0.2f, 0.2f, 0.9f);
     renderer.drawRect(backX, backY, backW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+    renderer.drawTextWithShadow("BACK", cx, backY + 14.0f, 2.3f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }
@@ -470,40 +533,46 @@ void MenuScreen::renderSettings(Engine::Renderer& renderer, int screenW, int scr
     renderer.drawRect(titleX - 3.0f, titleY - 3.0f, titleW + 6.0f, titleH + 6.0f, 0.85f, 0.65f, 0.15f, 0.9f);
     renderer.drawRect(titleX, titleY, titleW, titleH, 0.35f, 0.38f, 0.45f, 1.0f);
     renderer.drawRect(titleX + 15.0f, titleY + titleH - 10.0f, titleW - 30.0f, 4.0f, 0.95f, 0.85f, 0.3f, 0.9f);
+    renderer.drawTextWithShadow("SETTINGS & CONTROLS", cx, titleY + 20.0f, 2.8f, 1.0f, 0.9f, 0.3f, 1.0f, true);
 
     // Audio Setting Button: Sound FX toggle
-    float settingW = 440.0f;
+    float settingW = 480.0f;
     float settingH = 60.0f;
     float settingX = cx - settingW * 0.5f;
-    float audioY = h * 0.32f;
+    float audioY = h * 0.30f;
 
     renderer.drawRect(settingX, audioY, settingW, settingH, 0.14f, 0.16f, 0.20f, 0.95f);
     bool soundOn = (masterVolume > 0.01f);
     renderer.drawRect(settingX, audioY, 12.0f, settingH, soundOn ? 0.2f : 0.8f, soundOn ? 0.8f : 0.2f, 0.2f, 1.0f);
+    renderer.drawTextWithShadow("SOUND EFFECTS", settingX + 25.0f, audioY + 20.0f, 2.2f, 1.0f, 1.0f, 1.0f, 1.0f, false);
 
     // Audio status badge
     float badgeW = 120.0f;
     float badgeH = 38.0f;
-    float badgeX = settingX + settingW - badgeW - 20.0f;
+    float badgeX = settingX + settingW - badgeW - 15.0f;
     float badgeY = audioY + (settingH - badgeH) * 0.5f;
     if (soundOn) {
         renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.2f, 0.65f, 0.3f, 0.9f);
+        renderer.drawTextWithShadow("ENABLED", badgeX + badgeW * 0.5f, badgeY + 11.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     } else {
         renderer.drawRect(badgeX, badgeY, badgeW, badgeH, 0.65f, 0.2f, 0.2f, 0.9f);
+        renderer.drawTextWithShadow("MUTED", badgeX + badgeW * 0.5f, badgeY + 11.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     }
 
     // Controls Info Card
-    float controlsY = h * 0.48f;
-    renderer.drawRect(settingX, controlsY, settingW, 85.0f, 0.14f, 0.16f, 0.20f, 0.95f);
-    renderer.drawRect(settingX, controlsY, 12.0f, 85.0f, 0.3f, 0.6f, 0.95f, 1.0f);
-    renderer.drawCircle(settingX + 45.0f, controlsY + 42.0f, 22.0f, 0.25f, 0.3f, 0.4f, 0.8f);
-    renderer.drawCircle(settingX + settingW - 45.0f, controlsY + 42.0f, 22.0f, 0.7f, 0.25f, 0.25f, 0.8f);
+    float controlsY = h * 0.46f;
+    renderer.drawRect(settingX, controlsY, settingW, 90.0f, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(settingX, controlsY, 12.0f, 90.0f, 0.3f, 0.6f, 0.95f, 1.0f);
+    renderer.drawTextWithShadow("CONTROLS: DUAL VIRTUAL STICK", settingX + 25.0f, controlsY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("LEFT STICK: MOVE & RUN", settingX + 25.0f, controlsY + 44.0f, 1.7f, 0.7f, 0.85f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("RIGHT STICK: AIM & AUTO-FIRE", settingX + 25.0f, controlsY + 64.0f, 1.7f, 0.7f, 0.85f, 1.0f, 1.0f, false);
 
     // About/Credits Card
-    float aboutY = h * 0.67f;
-    renderer.drawRect(settingX, aboutY, settingW, 55.0f, 0.14f, 0.16f, 0.20f, 0.95f);
-    renderer.drawRect(settingX, aboutY, 12.0f, 55.0f, 0.9f, 0.75f, 0.2f, 1.0f);
-    renderer.drawRect(settingX + 30.0f, aboutY + 22.0f, settingW - 60.0f, 12.0f, 0.45f, 0.48f, 0.55f, 0.7f);
+    float aboutY = h * 0.66f;
+    renderer.drawRect(settingX, aboutY, settingW, 65.0f, 0.14f, 0.16f, 0.20f, 0.95f);
+    renderer.drawRect(settingX, aboutY, 12.0f, 65.0f, 0.9f, 0.75f, 0.2f, 1.0f);
+    renderer.drawTextWithShadow("ZOMASUR VADH - V1.0 MOBILE BUILD", settingX + 25.0f, aboutY + 16.0f, 2.0f, 1.0f, 0.85f, 0.2f, 1.0f, false);
+    renderer.drawTextWithShadow("THE DEAD RISE. INDIA FIGHTS BACK.", settingX + 25.0f, aboutY + 40.0f, 1.6f, 0.75f, 0.75f, 0.8f, 1.0f, false);
 
     // Back button
     float backW = 200.0f;
@@ -512,6 +581,7 @@ void MenuScreen::renderSettings(Engine::Renderer& renderer, int screenW, int scr
     float backY = h * 0.83f;
     renderer.drawRect(backX, backY, backW, backH, 0.45f, 0.2f, 0.2f, 0.9f);
     renderer.drawRect(backX, backY, backW, 3.0f, 0.7f, 0.3f, 0.3f, 1.0f);
+    renderer.drawTextWithShadow("BACK", cx, backY + 14.0f, 2.3f, 1.0f, 1.0f, 1.0f, 1.0f, true);
 
     renderer.endScreenSpace();
 }

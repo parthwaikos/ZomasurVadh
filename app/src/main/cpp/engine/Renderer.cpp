@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Log.h"
+#include "FontData.h"
 #include <cstring>
 #include <cmath>
 
@@ -280,6 +281,84 @@ void Renderer::drawLine(float x1, float y1, float x2, float y2, float r, float g
 
     glVertexAttribPointer(mPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 0, vertices);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+float Renderer::getTextWidth(const std::string& text, float size) const {
+    if (text.empty() || size <= 0.0f) return 0.0f;
+    float charW = size * 5.0f;
+    float spacing = size * 1.5f;
+    return static_cast<float>(text.length()) * (charW + spacing) - spacing;
+}
+
+float Renderer::getTextHeight(float size) const {
+    return size * 7.0f;
+}
+
+void Renderer::drawText(const std::string& text, float x, float y, float size,
+                        float r, float g, float b, float a, bool centerX) {
+    if (text.empty() || size <= 0.0f) return;
+
+    float charW = size * 5.0f;
+    float spacing = size * 1.5f;
+    float totalW = getTextWidth(text, size);
+    float curX = centerX ? (x - totalW * 0.5f) : x;
+    float curY = y;
+
+    mDynamicVertices.clear();
+
+    for (char ch : text) {
+        if (ch == ' ') {
+            curX += charW + spacing;
+            continue;
+        }
+
+        const uint8_t* glyph = FontGlyphs::getGlyph(ch);
+        if (glyph) {
+            for (int row = 0; row < 7; ++row) {
+                uint8_t rowBits = glyph[row];
+                int col = 0;
+                while (col < 5) {
+                    if (rowBits & (1 << (4 - col))) {
+                        int runStart = col;
+                        while (col < 5 && (rowBits & (1 << (4 - col)))) {
+                            col++;
+                        }
+                        int runLen = col - runStart;
+
+                        float rx = curX + static_cast<float>(runStart) * size;
+                        float ry = curY + static_cast<float>(row) * size;
+                        float rw = static_cast<float>(runLen) * size;
+                        float rh = size;
+
+                        mDynamicVertices.push_back(rx);      mDynamicVertices.push_back(ry);
+                        mDynamicVertices.push_back(rx + rw); mDynamicVertices.push_back(ry);
+                        mDynamicVertices.push_back(rx);      mDynamicVertices.push_back(ry + rh);
+
+                        mDynamicVertices.push_back(rx + rw); mDynamicVertices.push_back(ry);
+                        mDynamicVertices.push_back(rx + rw); mDynamicVertices.push_back(ry + rh);
+                        mDynamicVertices.push_back(rx);      mDynamicVertices.push_back(ry + rh);
+                    } else {
+                        col++;
+                    }
+                }
+            }
+        }
+        curX += charW + spacing;
+    }
+
+    if (!mDynamicVertices.empty()) {
+        glUniform4f(mColorUniformLocation, r, g, b, a);
+        glVertexAttribPointer(mPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 0, mDynamicVertices.data());
+        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(mDynamicVertices.size() / 2));
+    }
+}
+
+void Renderer::drawTextWithShadow(const std::string& text, float x, float y, float size,
+                                  float r, float g, float b, float a,
+                                  bool centerX, float shadowOffset) {
+    if (text.empty() || size <= 0.0f) return;
+    drawText(text, x + shadowOffset, y + shadowOffset, size, 0.0f, 0.0f, 0.0f, a * 0.85f, centerX);
+    drawText(text, x, y, size, r, g, b, a, centerX);
 }
 
 } // namespace Engine
