@@ -1,6 +1,8 @@
 #include "Player.h"
 #include "AudioManager.h"
+#include "TextureManager.h"
 #include <algorithm>
+#include <cmath>
 
 namespace Game {
 
@@ -46,6 +48,18 @@ void Player::update(float dt) {
         }
     }
 
+    // Walk animation timer
+    if (mVelocity.lengthSquared() > 1.0f) {
+        mWalkAnimTimer += dt * (mIsSprinting ? 12.0f : 8.0f);
+    } else {
+        mWalkAnimTimer = 0.0f;
+    }
+
+    // Muzzle flash decay
+    if (mMuzzleFlashTimer > 0.0f) {
+        mMuzzleFlashTimer -= dt;
+    }
+
     Entity::update(dt);
 }
 
@@ -85,7 +99,11 @@ std::vector<ProjectileData> Player::shoot() {
     Engine::Vec2 barrelOffset = mFacingDirection * (mSize.x * 0.6f);
     Engine::Vec2 spawnPos = center + barrelOffset;
 
-    return current->tryFire(spawnPos, mFacingDirection);
+    auto projs = current->tryFire(spawnPos, mFacingDirection);
+    if (!projs.empty()) {
+        triggerMuzzleFlash();
+    }
+    return projs;
 }
 
 void Player::reload() {
@@ -166,15 +184,50 @@ void Player::render(Engine::Renderer& renderer) {
         alpha = (static_cast<int>(mInvulnerabilityTimer * 20.0f) % 2 == 0) ? 0.3f : 1.0f;
     }
 
-    // Body (green rectangle)
-    renderer.drawRect(mPosition.x, mPosition.y, mSize.x, mSize.y,
-                      mColorR, mColorG, mColorB, alpha);
-
-    // Aim indicator line
     Engine::Vec2 center = getCenter();
-    Engine::Vec2 aimEnd = center + mFacingDirection * 28.0f;
-    renderer.drawLine(center.x, center.y, aimEnd.x, aimEnd.y,
-                      1.0f, 1.0f, 0.4f, alpha, 3.0f);
+    float angleRad = std::atan2(mFacingDirection.y, mFacingDirection.x);
+
+    // 1. Flashlight Cone illuminating dark street ahead (atmospheric horror)
+    renderer.drawLightCone(center.x, center.y, angleRad, 0.75f, 340.0f, 1.0f, 0.95f, 0.85f, 0.45f);
+    renderer.drawLight(center.x, center.y, 80.0f, 1.0f, 0.92f, 0.75f, 0.35f);
+
+    // 2. Select Character Sprite & Walk Frame
+    int walkFrame = 0;
+    if (mVelocity.lengthSquared() > 1.0f) {
+        walkFrame = (static_cast<int>(mWalkAnimTimer) % 2 == 0) ? 1 : 2;
+    }
+
+    Engine::SpriteId spriteId = Engine::SpriteId::CHAR_VIKRAM_IDLE;
+    if (mCharacterType == 0) { // Vikram
+        if (walkFrame == 1) spriteId = Engine::SpriteId::CHAR_VIKRAM_WALK1;
+        else if (walkFrame == 2) spriteId = Engine::SpriteId::CHAR_VIKRAM_WALK2;
+        else spriteId = Engine::SpriteId::CHAR_VIKRAM_IDLE;
+    } else { // Priya
+        if (walkFrame == 1) spriteId = Engine::SpriteId::CHAR_PRIYA_WALK1;
+        else if (walkFrame == 2) spriteId = Engine::SpriteId::CHAR_PRIYA_WALK2;
+        else spriteId = Engine::SpriteId::CHAR_PRIYA_IDLE;
+    }
+
+    // Drop shadow
+    renderer.drawCircle(center.x + 3.0f, center.y + 4.0f, 18.0f, 0.0f, 0.0f, 0.0f, 0.40f * alpha, 16);
+
+    // 3. Render Human Survivor Character
+    Engine::TextureManager::getInstance().drawSprite(renderer, spriteId, center.x, center.y, 52.0f, 52.0f,
+                                                     angleRad, 1.0f, 1.0f, 1.0f, alpha);
+
+    // 4. Muzzle Flash & Shell Ejection
+    float gunTipX = center.x + std::cos(angleRad) * 28.0f;
+    float gunTipY = center.y + std::sin(angleRad) * 28.0f;
+
+    if (mMuzzleFlashTimer > 0.0f) {
+        Engine::TextureManager::getInstance().drawSprite(renderer, Engine::SpriteId::VFX_MUZZLE_FLASH,
+                                                         gunTipX, gunTipY, 32.0f, 32.0f, angleRad);
+        renderer.drawLight(gunTipX, gunTipY, 140.0f, 1.0f, 0.8f, 0.2f, 0.9f);
+    }
+
+    // 5. Tactical Aim Laser Indicator (subtle red beam)
+    renderer.drawLine(gunTipX, gunTipY, gunTipX + std::cos(angleRad) * 160.0f, gunTipY + std::sin(angleRad) * 160.0f,
+                      1.0f, 0.15f, 0.15f, 0.35f * alpha, 1.5f);
 }
 
 } // namespace Game

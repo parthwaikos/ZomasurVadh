@@ -20,6 +20,42 @@ static const char* FRAGMENT_SHADER_SRC =
     "    gl_FragColor = uColor;\n"
     "}\n";
 
+static const char* TEX_VERTEX_SHADER_SRC =
+    "attribute vec2 aPosition;\n"
+    "attribute vec2 aTexCoord;\n"
+    "uniform mat4 uProjection;\n"
+    "varying vec2 vTexCoord;\n"
+    "void main() {\n"
+    "    vTexCoord = aTexCoord;\n"
+    "    gl_Position = uProjection * vec4(aPosition, 0.0, 1.0);\n"
+    "}\n";
+
+static const char* TEX_FRAGMENT_SHADER_SRC =
+    "precision mediump float;\n"
+    "varying vec2 vTexCoord;\n"
+    "uniform sampler2D uTexture;\n"
+    "uniform vec4 uColor;\n"
+    "void main() {\n"
+    "    gl_FragColor = texture2D(uTexture, vTexCoord) * uColor;\n"
+    "}\n";
+
+static const char* GRAD_VERTEX_SHADER_SRC =
+    "attribute vec2 aPosition;\n"
+    "attribute vec4 aColor;\n"
+    "uniform mat4 uProjection;\n"
+    "varying vec4 vColor;\n"
+    "void main() {\n"
+    "    vColor = aColor;\n"
+    "    gl_Position = uProjection * vec4(aPosition, 0.0, 1.0);\n"
+    "}\n";
+
+static const char* GRAD_FRAGMENT_SHADER_SRC =
+    "precision mediump float;\n"
+    "varying vec4 vColor;\n"
+    "void main() {\n"
+    "    gl_FragColor = vColor;\n"
+    "}\n";
+
 Renderer::Renderer() {
     std::memset(mWorldMatrix, 0, sizeof(mWorldMatrix));
     std::memset(mScreenMatrix, 0, sizeof(mScreenMatrix));
@@ -105,10 +141,46 @@ bool Renderer::init(int screenWidth, int screenHeight) {
     mProjectionUniformLocation = glGetUniformLocation(mProgram, "uProjection");
     mColorUniformLocation = glGetUniformLocation(mProgram, "uColor");
 
+    // 2. Initialize Texture Shader Program
+    GLuint texVert = loadShader(GL_VERTEX_SHADER, TEX_VERTEX_SHADER_SRC);
+    GLuint texFrag = loadShader(GL_FRAGMENT_SHADER, TEX_FRAGMENT_SHADER_SRC);
+    if (texVert && texFrag) {
+        mTexProgram = glCreateProgram();
+        glAttachShader(mTexProgram, texVert);
+        glAttachShader(mTexProgram, texFrag);
+        glLinkProgram(mTexProgram);
+
+        glDeleteShader(texVert);
+        glDeleteShader(texFrag);
+
+        mTexPositionAttribLocation = glGetAttribLocation(mTexProgram, "aPosition");
+        mTexCoordAttribLocation = glGetAttribLocation(mTexProgram, "aTexCoord");
+        mTexProjectionUniformLocation = glGetUniformLocation(mTexProgram, "uProjection");
+        mTexColorUniformLocation = glGetUniformLocation(mTexProgram, "uColor");
+        mTexSamplerUniformLocation = glGetUniformLocation(mTexProgram, "uTexture");
+    }
+
+    // 3. Initialize Gradient / Lighting Shader Program
+    GLuint gradVert = loadShader(GL_VERTEX_SHADER, GRAD_VERTEX_SHADER_SRC);
+    GLuint gradFrag = loadShader(GL_FRAGMENT_SHADER, GRAD_FRAGMENT_SHADER_SRC);
+    if (gradVert && gradFrag) {
+        mGradientProgram = glCreateProgram();
+        glAttachShader(mGradientProgram, gradVert);
+        glAttachShader(mGradientProgram, gradFrag);
+        glLinkProgram(mGradientProgram);
+
+        glDeleteShader(gradVert);
+        glDeleteShader(gradFrag);
+
+        mGradPositionAttribLocation = glGetAttribLocation(mGradientProgram, "aPosition");
+        mGradColorAttribLocation = glGetAttribLocation(mGradientProgram, "aColor");
+        mGradProjectionUniformLocation = glGetUniformLocation(mGradientProgram, "uProjection");
+    }
+
     resize(screenWidth, screenHeight);
 
     mInitialized = true;
-    LOGI("Renderer initialized successfully (%dx%d)", mScreenWidth, mScreenHeight);
+    LOGI("Renderer initialized successfully with Texture and Lighting pipelines (%dx%d)", mScreenWidth, mScreenHeight);
     return true;
 }
 
@@ -116,6 +188,14 @@ void Renderer::shutdown() {
     if (mProgram) {
         glDeleteProgram(mProgram);
         mProgram = 0;
+    }
+    if (mTexProgram) {
+        glDeleteProgram(mTexProgram);
+        mTexProgram = 0;
+    }
+    if (mGradientProgram) {
+        glDeleteProgram(mGradientProgram);
+        mGradientProgram = 0;
     }
     mInitialized = false;
     LOGI("Renderer shut down");
@@ -281,6 +361,166 @@ void Renderer::drawLine(float x1, float y1, float x2, float y2, float r, float g
 
     glVertexAttribPointer(mPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 0, vertices);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+void Renderer::drawSprite(GLuint textureId, float x, float y, float w, float h, float angleRad,
+                          float u0, float v0, float u1, float v1,
+                          float r, float g, float b, float a) {
+    if (!textureId || !mTexProgram) return;
+
+    glUseProgram(mTexProgram);
+    glUniformMatrix4fv(mTexProjectionUniformLocation, 1, GL_FALSE, mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+    glUniform4f(mTexColorUniformLocation, r, g, b, a);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textureId);
+    glUniform1i(mTexSamplerUniformLocation, 0);
+
+    float halfW = w * 0.5f;
+    float halfH = h * 0.5f;
+
+    float x0, y0, x1, y1, x2, y2, x3, y3;
+
+    if (std::abs(angleRad) > 0.001f) {
+        float cosA = std::cos(angleRad);
+        float sinA = std::sin(angleRad);
+
+        x0 = x + (-halfW * cosA - -halfH * sinA);
+        y0 = y + (-halfW * sinA + -halfH * cosA);
+        x1 = x + (halfW * cosA - -halfH * sinA);
+        y1 = y + (halfW * sinA + -halfH * cosA);
+        x2 = x + (-halfW * cosA - halfH * sinA);
+        y2 = y + (-halfW * sinA + halfH * cosA);
+        x3 = x + (halfW * cosA - halfH * sinA);
+        y3 = y + (halfW * sinA + halfH * cosA);
+    } else {
+        x0 = x - halfW; y0 = y - halfH;
+        x1 = x + halfW; y1 = y - halfH;
+        x2 = x - halfW; y2 = y + halfH;
+        x3 = x + halfW; y3 = y + halfH;
+    }
+
+    float vertexData[16] = {
+        x0, y0, u0, v0,
+        x1, y1, u1, v0,
+        x2, y2, u0, v1,
+        x3, y3, u1, v1
+    };
+
+    glEnableVertexAttribArray(mTexPositionAttribLocation);
+    glEnableVertexAttribArray(mTexCoordAttribLocation);
+
+    glVertexAttribPointer(mTexPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), &vertexData[0]);
+    glVertexAttribPointer(mTexCoordAttribLocation, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), &vertexData[2]);
+
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    glDisableVertexAttribArray(mTexCoordAttribLocation);
+
+    // Restore standard color program
+    glUseProgram(mProgram);
+    applyMatrix(mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+    glEnableVertexAttribArray(mPositionAttribLocation);
+}
+
+void Renderer::drawLight(float cx, float cy, float radius, float r, float g, float b, float intensity) {
+    if (radius <= 0.0f || intensity <= 0.0f || !mGradientProgram) return;
+
+    glUseProgram(mGradientProgram);
+    glUniformMatrix4fv(mGradProjectionUniformLocation, 1, GL_FALSE, mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Additive lighting
+
+    const int segments = 24;
+    // Each vertex: [x, y, r, g, b, a] = 6 floats
+    // Center + segments + 1
+    std::vector<float> gradData((segments + 2) * 6);
+
+    // Center vertex
+    gradData[0] = cx;
+    gradData[1] = cy;
+    gradData[2] = r;
+    gradData[3] = g;
+    gradData[4] = b;
+    gradData[5] = intensity;
+
+    float angleStep = TWO_PI / static_cast<float>(segments);
+    for (int i = 0; i <= segments; ++i) {
+        float angle = static_cast<float>(i) * angleStep;
+        size_t idx = (i + 1) * 6;
+        gradData[idx + 0] = cx + std::cos(angle) * radius;
+        gradData[idx + 1] = cy + std::sin(angle) * radius;
+        gradData[idx + 2] = r;
+        gradData[idx + 3] = g;
+        gradData[idx + 4] = b;
+        gradData[idx + 5] = 0.0f; // Fade to 0 at perimeter
+    }
+
+    glEnableVertexAttribArray(mGradPositionAttribLocation);
+    glEnableVertexAttribArray(mGradColorAttribLocation);
+
+    glVertexAttribPointer(mGradPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), &gradData[0]);
+    glVertexAttribPointer(mGradColorAttribLocation, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float), &gradData[2]);
+
+    glDrawArrays(GL_TRIANGLE_FAN, 0, segments + 2);
+
+    glDisableVertexAttribArray(mGradColorAttribLocation);
+
+    // Restore standard alpha blend & program
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(mProgram);
+    applyMatrix(mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+    glEnableVertexAttribArray(mPositionAttribLocation);
+}
+
+void Renderer::drawLightCone(float cx, float cy, float angleRad, float fovRad, float range,
+                             float r, float g, float b, float intensity) {
+    if (range <= 0.0f || intensity <= 0.0f || !mGradientProgram) return;
+
+    glUseProgram(mGradientProgram);
+    glUniformMatrix4fv(mGradProjectionUniformLocation, 1, GL_FALSE, mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+    const int segments = 16;
+    std::vector<float> gradData((segments + 2) * 6);
+
+    // Apex
+    gradData[0] = cx;
+    gradData[1] = cy;
+    gradData[2] = r;
+    gradData[3] = g;
+    gradData[4] = b;
+    gradData[5] = intensity;
+
+    float startAngle = angleRad - fovRad * 0.5f;
+    float step = fovRad / static_cast<float>(segments);
+
+    for (int i = 0; i <= segments; ++i) {
+        float angle = startAngle + static_cast<float>(i) * step;
+        size_t idx = (i + 1) * 6;
+        gradData[idx + 0] = cx + std::cos(angle) * range;
+        gradData[idx + 1] = cy + std::sin(angle) * range;
+        gradData[idx + 2] = r;
+        gradData[idx + 3] = g;
+        gradData[idx + 4] = b;
+        gradData[idx + 5] = 0.0f;
+    }
+
+    glEnableVertexAttribArray(mGradPositionAttribLocation);
+    glEnableVertexAttribArray(mGradColorAttribLocation);
+
+    glVertexAttribPointer(mGradPositionAttribLocation, 2, GL_FLOAT, GL_FALSE, 6 * sizeof(float), &gradData[0]);
+    glVertexAttribPointer(mGradColorAttribLocation, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float), &gradData[2]);
+
+    glDrawArrays(GL_TRIANGLE_FAN, 0, segments + 2);
+
+    glDisableVertexAttribArray(mGradColorAttribLocation);
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(mProgram);
+    applyMatrix(mInScreenSpace ? mScreenMatrix : mWorldMatrix);
+    glEnableVertexAttribArray(mPositionAttribLocation);
 }
 
 float Renderer::getTextWidth(const std::string& text, float size) const {

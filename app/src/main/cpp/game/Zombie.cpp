@@ -1,7 +1,9 @@
 #include "Zombie.h"
 #include "Player.h"
 #include "AudioManager.h"
+#include "TextureManager.h"
 #include <algorithm>
+#include <cmath>
 
 namespace Game {
 
@@ -82,6 +84,11 @@ void Zombie::update(float dt) {
                 switchState(AIState::CHASE);
             }
         }
+    }
+
+    if (mVelocity.lengthSquared() > 1.0f) {
+        mWalkAnimTimer += dt * (mMovementSpeed > 100.0f ? 10.0f : 6.0f);
+        mFacingAngle = std::atan2(mVelocity.y, mVelocity.x);
     }
 
     mStateTimer += dt;
@@ -189,32 +196,65 @@ void Zombie::takeDamage(float damage) {
 }
 
 void Zombie::render(Engine::Renderer& renderer) {
-    if (!mActive) return;
+    if (!mActive || mAIState == AIState::DEAD) return;
 
-    if (mType == ZombieType::BOSS) {
-        // Red border outline for BOSS
-        float border = 3.0f;
-        renderer.drawRect(mPosition.x - border, mPosition.y - border,
-                          mSize.x + border * 2.0f, mSize.y + border * 2.0f,
-                          0.9f, 0.1f, 0.1f, 1.0f);
+    Engine::Vec2 center = getCenter();
+    auto& tm = Engine::TextureManager::getInstance();
+
+    int walkFrame = (static_cast<int>(mWalkAnimTimer) % 2 == 0) ? 1 : 2;
+    Engine::SpriteId spriteId = Engine::SpriteId::ZOMBIE_WALKER_WALK1;
+    float spriteW = 50.0f;
+    float spriteH = 50.0f;
+
+    switch (mType) {
+        case ZombieType::NORMAL:
+            spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_WALKER_WALK1 : Engine::SpriteId::ZOMBIE_WALKER_WALK2;
+            spriteW = 48.0f; spriteH = 48.0f;
+            break;
+        case ZombieType::FAST:
+            spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_RUNNER_WALK1 : Engine::SpriteId::ZOMBIE_RUNNER_WALK2;
+            spriteW = 44.0f; spriteH = 44.0f;
+            break;
+        case ZombieType::TANK:
+        case ZombieType::ELITE:
+            spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_SPITTER_WALK1 : Engine::SpriteId::ZOMBIE_SPITTER_WALK2;
+            spriteW = 54.0f; spriteH = 54.0f;
+            break;
+        case ZombieType::BOSS:
+            spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_BOSS_WALK1 : Engine::SpriteId::ZOMBIE_BOSS_WALK2;
+            spriteW = 82.0f; spriteH = 82.0f;
+            break;
     }
 
-    // Body
-    renderer.drawRect(mPosition.x, mPosition.y, mSize.x, mSize.y,
-                      mColorR, mColorG, mColorB, mColorA);
+    // 1. Drop shadow
+    renderer.drawCircle(center.x + 2.0f, center.y + 4.0f, spriteW * 0.35f, 0.0f, 0.0f, 0.0f, 0.40f, 16);
 
-    // Health bar above zombie
+    // 2. Boss menacing red aura / glow
+    if (mType == ZombieType::BOSS) {
+        renderer.drawLight(center.x, center.y, 110.0f, 0.9f, 0.15f, 0.15f, 0.45f);
+    } else if (mType == ZombieType::TANK || mType == ZombieType::ELITE) {
+        // Toxic green radiation glow around spitter
+        renderer.drawLight(center.x, center.y, 65.0f, 0.2f, 0.9f, 0.3f, 0.25f);
+    }
+
+    // 3. Render animated zombie sprite
+    float hitAlpha = (mStaggerTimer > 0.0f) ? 0.6f : 1.0f;
+    float hitR = (mStaggerTimer > 0.0f) ? 1.5f : 1.0f;
+    tm.drawSprite(renderer, spriteId, center.x, center.y, spriteW, spriteH, mFacingAngle, hitR, 1.0f, 1.0f, hitAlpha);
+
+    // 4. Tactical Health Bar above zombie
     if (mHealth < mMaxHealth) {
-        float barW = mSize.x;
-        float barH = 4.0f;
-        float barX = mPosition.x;
-        float barY = mPosition.y - 8.0f;
-        float healthPct = mHealth / mMaxHealth;
+        float barW = spriteW * 0.9f;
+        float barH = 5.0f;
+        float barX = center.x - barW * 0.5f;
+        float barY = center.y - spriteH * 0.55f;
+        float healthPct = Engine::clamp(mHealth / mMaxHealth, 0.0f, 1.0f);
 
-        // Background
-        renderer.drawRect(barX, barY, barW, barH, 0.2f, 0.2f, 0.2f, 0.8f);
-        // Foreground
-        renderer.drawRect(barX, barY, barW * healthPct, barH, 0.9f, 0.1f, 0.1f, 0.9f);
+        // Border & background
+        renderer.drawRect(barX - 1.0f, barY - 1.0f, barW + 2.0f, barH + 2.0f, 0.05f, 0.05f, 0.05f, 0.9f);
+        renderer.drawRect(barX, barY, barW, barH, 0.25f, 0.08f, 0.08f, 0.85f);
+        // Foreground fill (red or amber)
+        renderer.drawRect(barX, barY, barW * healthPct, barH, 0.95f, 0.2f, 0.2f, 0.95f);
     }
 }
 

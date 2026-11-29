@@ -35,6 +35,16 @@ public:
     void drawCircle(float cx, float cy, float radius, float r, float g, float b, float a, int segments = 16);
     void drawLine(float x1, float y1, float x2, float y2, float r, float g, float b, float a, float width = 2.0f);
 
+    // Textured sprite rendering
+    void drawSprite(GLuint textureId, float x, float y, float w, float h, float angleRad = 0.0f,
+                    float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f,
+                    float r = 1.0f, float g = 1.0f, float b = 1.0f, float a = 1.0f);
+
+    // Lighting & atmospheric effects
+    void drawLight(float cx, float cy, float radius, float r, float g, float b, float intensity = 1.0f);
+    void drawLightCone(float cx, float cy, float angleRad, float fovRad, float range,
+                       float r, float g, float b, float intensity = 1.0f);
+
     void drawText(const std::string& text, float x, float y, float size,
                   float r, float g, float b, float a = 1.0f, bool centerX = false);
     void drawTextWithShadow(const std::string& text, float x, float y, float size,
@@ -66,6 +76,20 @@ private:
     GLint mPositionAttribLocation = -1;
     GLint mProjectionUniformLocation = -1;
     GLint mColorUniformLocation = -1;
+
+    // Texture Shader Program
+    GLuint mTexProgram = 0;
+    GLint mTexPositionAttribLocation = -1;
+    GLint mTexCoordAttribLocation = -1;
+    GLint mTexProjectionUniformLocation = -1;
+    GLint mTexColorUniformLocation = -1;
+    GLint mTexSamplerUniformLocation = -1;
+
+    // Gradient / Lighting Program
+    GLuint mGradientProgram = 0;
+    GLint mGradPositionAttribLocation = -1;
+    GLint mGradColorAttribLocation = -1;
+    GLint mGradProjectionUniformLocation = -1;
 
     float mWorldMatrix[16];
     float mScreenMatrix[16];

@@ -8,10 +8,26 @@
 #include "CollisionSystem.h"
 #include "Renderer.h"
 #include "MissionManager.h"
+#include "TextureManager.h"
 #include <vector>
 #include <memory>
 
 namespace Game {
+
+struct Decal {
+    Engine::Vec2 pos;
+    Engine::SpriteId sprite;
+    float rotation;
+    float scale;
+};
+
+struct WorldProp {
+    Engine::Vec2 pos;
+    Engine::SpriteId sprite;
+    float w;
+    float h;
+    float angle;
+};
 
 class GameWorld {
 public:
@@ -76,6 +92,11 @@ private:
     bool mObjectiveComplete = false;
     bool mGameOver = false;
     bool mMissionComplete = false;
+
+    std::vector<Decal> mDecals;
+    std::vector<WorldProp> mProps;
+    float mAtmosphereTimer = 0.0f;
+    int mCurrentLevelIndex = 1;
 };
 
 } // namespace Game

@@ -11,6 +11,7 @@
 #include "InputManager.h"
 #include "AudioManager.h"
 #include "AssetManager.h"
+#include "TextureManager.h"
 #include "GameState.h"
 #include "GameWorld.h"
 #include "GameUI.h"

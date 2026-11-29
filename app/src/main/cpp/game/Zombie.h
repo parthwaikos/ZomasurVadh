@@ -61,6 +61,8 @@ private:
 
     Engine::Vec2 mTargetPosition{0.0f, 0.0f};
     Engine::Vec2 mPatrolDirection{1.0f, 0.0f};
+    float mWalkAnimTimer = 0.0f;
+    float mFacingAngle = 0.0f;
 };
 
 } // namespace Game

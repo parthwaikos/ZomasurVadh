@@ -123,6 +123,8 @@ bool Engine::initDisplay() {
         return false;
     }
 
+    TextureManager::getInstance().init();
+
     if (mApp->activity && mApp->activity->assetManager) {
         AssetManager::getInstance().init(mApp->activity->assetManager);
     }
@@ -140,6 +142,7 @@ bool Engine::initDisplay() {
 }
 
 void Engine::termDisplay() {
+    TextureManager::getInstance().shutdown();
     if (mDisplay != EGL_NO_DISPLAY) {
         eglMakeCurrent(mDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         if (mContext != EGL_NO_CONTEXT) {
@@ -384,12 +387,12 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                             break;
                         case UI::MenuAction::SELECT_MALE:
                             mSelectedCharacter = 0;
-                            mWorld.getPlayer().setColor(0.2f, 0.85f, 0.3f, 1.0f);
+                            mWorld.getPlayer().setCharacterType(0);
                             setState(Game::GameState::LEVEL_SELECT);
                             break;
                         case UI::MenuAction::SELECT_FEMALE:
                             mSelectedCharacter = 1;
-                            mWorld.getPlayer().setColor(0.25f, 0.6f, 0.95f, 1.0f);
+                            mWorld.getPlayer().setCharacterType(1);
                             setState(Game::GameState::LEVEL_SELECT);
                             break;
                         case UI::MenuAction::SELECT_LEVEL_1:

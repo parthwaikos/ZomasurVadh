@@ -1,6 +1,7 @@
 #include "MenuScreen.h"
 #include "AudioManager.h"
 #include "Shop.h"
+#include "TextureManager.h"
 #include <algorithm>
 
 namespace UI {
@@ -260,7 +261,12 @@ void MenuScreen::renderCharacterSelect(Engine::Renderer& renderer, int screenW, 
     float maleAlpha = (mSelectedCharacter == 0) ? 1.0f : 0.4f;
     renderer.drawRect(maleX - 3.0f, maleY - 3.0f, cardW + 6.0f, cardH + 6.0f, 0.2f, 0.9f, 0.35f, maleAlpha);
     renderer.drawRect(maleX, maleY, cardW, cardH, 0.12f, 0.28f, 0.16f, 0.95f);
-    renderer.drawRect(maleX + 45.0f, maleY + 20.0f, 90.0f, 75.0f, 0.2f, 0.85f, 0.3f, 0.8f);
+    
+    // Character Avatar
+    renderer.drawCircle(maleX + cardW * 0.5f, maleY + 55.0f, 38.0f, 0.15f, 0.35f, 0.20f, 1.0f, 20);
+    Engine::TextureManager::getInstance().drawSprite(renderer, Engine::SpriteId::CHAR_VIKRAM_IDLE,
+                                                     maleX + cardW * 0.5f, maleY + 55.0f, 65.0f, 65.0f, 0.0f);
+
     renderer.drawTextWithShadow("VIKRAM", maleX + cardW * 0.5f, maleY + 110.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     renderer.drawTextWithShadow("SOLDIER", maleX + cardW * 0.5f, maleY + 135.0f, 1.8f, 0.7f, 0.9f, 0.7f, 1.0f, true);
     renderer.drawTextWithShadow("+20% HP", maleX + cardW * 0.5f, maleY + 158.0f, 1.8f, 0.3f, 1.0f, 0.4f, 1.0f, true);
@@ -276,7 +282,12 @@ void MenuScreen::renderCharacterSelect(Engine::Renderer& renderer, int screenW, 
     float femaleAlpha = (mSelectedCharacter == 1) ? 1.0f : 0.4f;
     renderer.drawRect(femaleX - 3.0f, femaleY - 3.0f, cardW + 6.0f, cardH + 6.0f, 0.3f, 0.65f, 0.95f, femaleAlpha);
     renderer.drawRect(femaleX, femaleY, cardW, cardH, 0.12f, 0.20f, 0.35f, 0.95f);
-    renderer.drawRect(femaleX + 45.0f, femaleY + 20.0f, 90.0f, 75.0f, 0.25f, 0.6f, 0.95f, 0.8f);
+
+    // Character Avatar
+    renderer.drawCircle(femaleX + cardW * 0.5f, femaleY + 55.0f, 38.0f, 0.15f, 0.22f, 0.38f, 1.0f, 20);
+    Engine::TextureManager::getInstance().drawSprite(renderer, Engine::SpriteId::CHAR_PRIYA_IDLE,
+                                                     femaleX + cardW * 0.5f, femaleY + 55.0f, 65.0f, 65.0f, 0.0f);
+
     renderer.drawTextWithShadow("PRIYA", femaleX + cardW * 0.5f, femaleY + 110.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     renderer.drawTextWithShadow("SPEC-OPS", femaleX + cardW * 0.5f, femaleY + 135.0f, 1.8f, 0.6f, 0.85f, 1.0f, 1.0f, true);
     renderer.drawTextWithShadow("+15% SPEED", femaleX + cardW * 0.5f, femaleY + 158.0f, 1.8f, 0.4f, 0.8f, 1.0f, 1.0f, true);
@@ -481,8 +492,9 @@ void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH
     // Health Pack
     renderer.drawRect(leftColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
     renderer.drawRect(leftColX, itemRowY, 10.0f, itemCardH, 0.85f, 0.2f, 0.2f, 1.0f);
-    renderer.drawTextWithShadow("MEDIKIT (+50 HP)", leftColX + 25.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
-    renderer.drawTextWithShadow("COST: 50 COINS", leftColX + 25.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
+    Engine::TextureManager::getInstance().drawSprite(renderer, Engine::SpriteId::ICON_MEDKIT, leftColX + 38.0f, itemRowY + 40.0f, 36.0f, 36.0f);
+    renderer.drawTextWithShadow("MEDIKIT (+50 HP)", leftColX + 68.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("COST: 50 COINS", leftColX + 68.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
     
     float hBadgeX = leftColX + cardW - 105.0f;
     float hBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;
@@ -493,8 +505,9 @@ void MenuScreen::renderShop(Engine::Renderer& renderer, int screenW, int screenH
     // Ammo Pack
     renderer.drawRect(rightColX, itemRowY, cardW, itemCardH, 0.14f, 0.16f, 0.20f, 0.95f);
     renderer.drawRect(rightColX, itemRowY, 10.0f, itemCardH, 0.2f, 0.5f, 0.9f, 1.0f);
-    renderer.drawTextWithShadow("AMMO CRATE (+60 RDS)", rightColX + 25.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
-    renderer.drawTextWithShadow("COST: 30 COINS", rightColX + 25.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
+    Engine::TextureManager::getInstance().drawSprite(renderer, Engine::SpriteId::ICON_AMMO_CRATE, rightColX + 38.0f, itemRowY + 40.0f, 36.0f, 36.0f);
+    renderer.drawTextWithShadow("AMMO CRATE (+60 RDS)", rightColX + 68.0f, itemRowY + 18.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f, false);
+    renderer.drawTextWithShadow("COST: 30 COINS", rightColX + 68.0f, itemRowY + 45.0f, 1.7f, 0.95f, 0.8f, 0.25f, 1.0f, false);
     
     float aBadgeX = rightColX + cardW - 105.0f;
     float aBadgeY = itemRowY + (itemCardH - 34.0f) * 0.5f;

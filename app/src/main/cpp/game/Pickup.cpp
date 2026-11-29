@@ -1,6 +1,7 @@
 #include "Pickup.h"
 #include "Player.h"
 #include "AudioManager.h"
+#include "TextureManager.h"
 #include <cmath>
 
 namespace Game {
@@ -65,43 +66,39 @@ Engine::Rect Pickup::getBounds() const {
 void Pickup::render(Engine::Renderer& renderer) {
     if (!mActive) return;
 
-    float offsetY = std::sin(mBobTimer * 5.0f) * 3.0f;
-    float y = mPosition.y + offsetY;
+    float offsetY = std::sin(mBobTimer * 5.0f) * 4.0f;
+    float cx = mPosition.x + 12.0f;
+    float cy = mPosition.y + 12.0f + offsetY;
+    auto& tm = Engine::TextureManager::getInstance();
+
+    // Drop shadow
+    renderer.drawCircle(cx, mPosition.y + 18.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.35f, 12);
 
     switch (mType) {
-        case PickupType::HEALTH_PACK: {
-            // Bright green background
-            renderer.drawRect(mPosition.x, y, 20.0f, 20.0f, 0.1f, 0.85f, 0.2f, 1.0f);
-            // White cross inside
-            renderer.drawRect(mPosition.x + 8.0f, y + 3.0f, 4.0f, 14.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-            renderer.drawRect(mPosition.x + 3.0f, y + 8.0f, 14.0f, 4.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+        case PickupType::HEALTH_PACK:
+            tm.drawSprite(renderer, Engine::SpriteId::ICON_MEDKIT, cx, cy, 28.0f, 28.0f);
+            renderer.drawLight(cx, cy, 35.0f, 0.2f, 0.9f, 0.3f, 0.35f);
             break;
-        }
 
         case PickupType::AMMO_PISTOL:
         case PickupType::AMMO_RIFLE:
         case PickupType::AMMO_SHOTGUN:
         case PickupType::AMMO_SNIPER:
-        case PickupType::AMMO_LMG: {
-            // Ammo: yellow rect
-            renderer.drawRect(mPosition.x, y, 18.0f, 14.0f, 0.95f, 0.85f, 0.1f, 1.0f);
-            renderer.drawRect(mPosition.x + 3.0f, y + 3.0f, 12.0f, 8.0f, 0.5f, 0.4f, 0.05f, 1.0f);
+        case PickupType::AMMO_LMG:
+            tm.drawSprite(renderer, Engine::SpriteId::ICON_AMMO_CRATE, cx, cy, 28.0f, 28.0f);
+            renderer.drawLight(cx, cy, 35.0f, 0.9f, 0.8f, 0.2f, 0.35f);
             break;
-        }
 
-        case PickupType::COINS: {
-            // Coins: gold circle
-            renderer.drawCircle(mPosition.x + 10.0f, y + 10.0f, 8.0f, 1.0f, 0.82f, 0.1f, 1.0f, 12);
-            renderer.drawCircle(mPosition.x + 10.0f, y + 10.0f, 5.0f, 0.85f, 0.65f, 0.05f, 1.0f, 10);
+        case PickupType::COINS:
+            renderer.drawCircle(cx, cy, 9.0f, 1.0f, 0.85f, 0.15f, 1.0f, 14);
+            renderer.drawCircle(cx, cy, 6.0f, 1.0f, 0.95f, 0.40f, 1.0f, 12);
+            renderer.drawLight(cx, cy, 30.0f, 1.0f, 0.85f, 0.2f, 0.40f);
             break;
-        }
 
-        case PickupType::WEAPON_PICKUP: {
-            // Weapon: white rect
-            renderer.drawRect(mPosition.x, y, 26.0f, 14.0f, 0.95f, 0.95f, 0.95f, 1.0f);
-            renderer.drawRect(mPosition.x + 2.0f, y + 2.0f, 22.0f, 10.0f, 0.3f, 0.3f, 0.35f, 1.0f);
+        case PickupType::WEAPON_PICKUP:
+            tm.drawSprite(renderer, Engine::SpriteId::ICON_AMMO_CRATE, cx, cy, 32.0f, 32.0f);
+            renderer.drawLight(cx, cy, 45.0f, 0.4f, 0.7f, 1.0f, 0.50f);
             break;
-        }
     }
 }
 

@@ -1,5 +1,7 @@
 #include "HUD.h"
+#include "TextureManager.h"
 #include <algorithm>
+#include <cmath>
 
 namespace UI {
 
@@ -13,88 +15,77 @@ void HUD::render(Engine::Renderer& renderer,
 
     float screenW = static_cast<float>(renderer.getScreenWidth());
     float screenH = static_cast<float>(renderer.getScreenHeight());
+    auto& tm = Engine::TextureManager::getInstance();
 
-    // 1. Health Bar (top-left)
-    float hpBarX = 30.0f;
-    float hpBarY = 30.0f;
-    float hpBarW = 240.0f;
-    float hpBarH = 22.0f;
+    // 1. Survivor Portrait Badge & Health Bar (top-left)
+    float portraitX = 40.0f;
+    float portraitY = 38.0f;
+    float portraitR = 24.0f;
+
+    // Outer tactical badge frame
+    renderer.drawCircle(portraitX, portraitY, portraitR + 3.0f, 0.85f, 0.70f, 0.20f, 0.95f, 20);
+    renderer.drawCircle(portraitX, portraitY, portraitR, 0.12f, 0.15f, 0.18f, 1.0f, 20);
+
+    // Draw Survivor Head/Shoulders avatar
+    Engine::SpriteId avatarSprite = (player.getCharacterType() == 0)
+        ? Engine::SpriteId::CHAR_VIKRAM_IDLE
+        : Engine::SpriteId::CHAR_PRIYA_IDLE;
+    tm.drawSprite(renderer, avatarSprite, portraitX, portraitY, 40.0f, 40.0f, 0.0f);
+
+    float hpBarX = portraitX + portraitR + 12.0f;
+    float hpBarY = 24.0f;
+    float hpBarW = 220.0f;
+    float hpBarH = 18.0f;
     float hpPct = Engine::clamp(player.getHealth() / player.getMaxHealth(), 0.0f, 1.0f);
 
     // HP background & border
-    renderer.drawRect(hpBarX - 2.0f, hpBarY - 2.0f, hpBarW + 4.0f, hpBarH + 4.0f, 0.1f, 0.1f, 0.1f, 0.8f);
+    renderer.drawRect(hpBarX - 2.0f, hpBarY - 2.0f, hpBarW + 4.0f, hpBarH + 4.0f, 0.1f, 0.1f, 0.1f, 0.85f);
     renderer.drawRect(hpBarX, hpBarY, hpBarW, hpBarH, 0.25f, 0.08f, 0.08f, 0.85f);
-    // HP fill
     renderer.drawRect(hpBarX, hpBarY, hpBarW * hpPct, hpBarH, 0.85f, 0.15f, 0.15f, 0.95f);
-    // HP text
     std::string hpStr = "HP " + std::to_string(static_cast<int>(player.getHealth())) + "/" + std::to_string(static_cast<int>(player.getMaxHealth()));
-    renderer.drawTextWithShadow(hpStr, hpBarX + 8.0f, hpBarY + 5.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f);
+    renderer.drawTextWithShadow(hpStr, hpBarX + 8.0f, hpBarY + 3.0f, 1.6f, 1.0f, 1.0f, 1.0f, 1.0f);
 
     // 2. Stamina Bar (below health)
-    float stBarX = 30.0f;
-    float stBarY = hpBarY + hpBarH + 8.0f;
-    float stBarW = 180.0f;
-    float stBarH = 10.0f;
+    float stBarX = hpBarX;
+    float stBarY = hpBarY + hpBarH + 6.0f;
+    float stBarW = 160.0f;
+    float stBarH = 8.0f;
     float stPct = Engine::clamp(player.getStamina() / player.getMaxStamina(), 0.0f, 1.0f);
 
-    renderer.drawRect(stBarX - 2.0f, stBarY - 2.0f, stBarW + 4.0f, stBarH + 4.0f, 0.1f, 0.1f, 0.1f, 0.8f);
+    renderer.drawRect(stBarX - 2.0f, stBarY - 2.0f, stBarW + 4.0f, stBarH + 4.0f, 0.1f, 0.1f, 0.1f, 0.85f);
     renderer.drawRect(stBarX, stBarY, stBarW, stBarH, 0.08f, 0.12f, 0.25f, 0.85f);
     renderer.drawRect(stBarX, stBarY, stBarW * stPct, stBarH, 0.20f, 0.60f, 0.95f, 0.95f);
-    renderer.drawTextWithShadow("STAMINA", stBarX + 6.0f, stBarY + 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 0.9f);
 
-    // 3. Ammo Display (bottom-right area)
-    const Game::Weapon* weapon = player.getCurrentWeapon();
-    if (weapon) {
-        float ammoStartX = screenW - 240.0f;
-        float ammoStartY = screenH - 65.0f;
+    // 3. Tactical Circular Radar Minimap (top-right, matching Image 6)
+    float radarCx = screenW - 65.0f;
+    float radarCy = 65.0f;
+    float radarRadius = 45.0f;
 
-        // Weapon name
-        renderer.drawTextWithShadow(weapon->getData().name, ammoStartX, ammoStartY - 20.0f, 2.0f, 1.0f, 0.9f, 0.3f, 1.0f);
+    // Radar screen base
+    renderer.drawCircle(radarCx, radarCy, radarRadius + 2.0f, 0.85f, 0.65f, 0.20f, 0.9f, 24);
+    renderer.drawCircle(radarCx, radarCy, radarRadius, 0.06f, 0.10f, 0.08f, 0.95f, 24);
+    // Range circles
+    renderer.drawCircle(radarCx, radarCy, radarRadius * 0.6f, 0.15f, 0.35f, 0.20f, 0.5f, 18);
+    // Crosshairs
+    renderer.drawLine(radarCx - radarRadius, radarCy, radarCx + radarRadius, radarCy, 0.15f, 0.40f, 0.20f, 0.5f, 1.0f);
+    renderer.drawLine(radarCx, radarCy - radarRadius, radarCx, radarCy + radarRadius, 0.15f, 0.40f, 0.20f, 0.5f, 1.0f);
+    // Center Player dot
+    renderer.drawCircle(radarCx, radarCy, 4.0f, 0.3f, 0.9f, 0.4f, 1.0f, 10);
 
-        if (weapon->isReloading()) {
-            // Draw reload progress bar
-            float reloadW = 180.0f;
-            float reloadH = 20.0f;
-            renderer.drawRect(ammoStartX, ammoStartY, reloadW, reloadH, 0.2f, 0.2f, 0.2f, 0.8f);
-            renderer.drawRect(ammoStartX, ammoStartY, reloadW * weapon->getReloadProgress(), reloadH, 0.95f, 0.8f, 0.1f, 0.9f);
-            renderer.drawTextWithShadow("RELOADING...", ammoStartX + 30.0f, ammoStartY + 3.0f, 1.8f, 1.0f, 0.2f, 0.2f, 1.0f);
-        } else {
-            int currentAmmo = weapon->getCurrentAmmo();
-            int maxDraw = std::min(currentAmmo, 30);
-            for (int i = 0; i < maxDraw; ++i) {
-                float bulletX = ammoStartX + static_cast<float>(i % 15) * 8.0f;
-                float bulletY = ammoStartY + static_cast<float>(i / 15) * 14.0f;
-                renderer.drawRect(bulletX, bulletY, 5.0f, 10.0f, 0.95f, 0.85f, 0.15f, 0.9f);
-            }
-
-            // Reserve ammo indicator bar & text
-            float reservePct = Engine::clamp(static_cast<float>(weapon->getReserveAmmo()) / static_cast<float>(weapon->getData().maxReserve > 0 ? weapon->getData().maxReserve : 1), 0.0f, 1.0f);
-            renderer.drawRect(ammoStartX, ammoStartY + 28.0f, 120.0f, 6.0f, 0.2f, 0.2f, 0.2f, 0.7f);
-            renderer.drawRect(ammoStartX, ammoStartY + 28.0f, 120.0f * reservePct, 6.0f, 0.7f, 0.7f, 0.7f, 0.9f);
-            std::string countStr = std::to_string(weapon->getCurrentAmmo()) + "/" + std::to_string(weapon->getReserveAmmo());
-            renderer.drawTextWithShadow(countStr, ammoStartX + 130.0f, ammoStartY + 10.0f, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        }
-    }
-
-    // 4. Wave Counter (top-right)
-    float waveX = screenW - 200.0f;
+    // 4. Wave Counter & Coins (beside radar)
+    float statsX = screenW - 225.0f;
     float waveY = 25.0f;
-    renderer.drawRect(waveX, waveY, 175.0f, 28.0f, 0.15f, 0.15f, 0.20f, 0.85f);
-    renderer.drawTextWithShadow("WAVE " + std::to_string(currentWave), waveX + 12.0f, waveY + 5.0f, 2.2f, 1.0f, 0.85f, 0.2f, 1.0f);
+    renderer.drawRect(statsX, waveY, 140.0f, 24.0f, 0.12f, 0.14f, 0.18f, 0.90f);
+    renderer.drawTextWithShadow("WAVE " + std::to_string(currentWave), statsX + 10.0f, waveY + 4.0f, 1.8f, 1.0f, 0.85f, 0.2f, 1.0f);
 
-    // 5. Coins Display (top-right, below wave)
-    float coinX = screenW - 200.0f;
-    float coinY = 58.0f;
-    renderer.drawRect(coinX, coinY, 175.0f, 24.0f, 0.15f, 0.15f, 0.20f, 0.85f);
-    // Gold icon
-    renderer.drawCircle(coinX + 16.0f, coinY + 12.0f, 7.0f, 1.0f, 0.82f, 0.1f, 1.0f, 12);
-    renderer.drawTextWithShadow("COINS: " + std::to_string(coins), coinX + 32.0f, coinY + 4.0f, 1.9f, 1.0f, 0.95f, 0.25f, 1.0f);
+    float coinY = 54.0f;
+    renderer.drawRect(statsX, coinY, 140.0f, 22.0f, 0.12f, 0.14f, 0.18f, 0.90f);
+    renderer.drawCircle(statsX + 14.0f, coinY + 11.0f, 6.0f, 1.0f, 0.82f, 0.1f, 1.0f, 10);
+    renderer.drawTextWithShadow("COINS: " + std::to_string(coins), statsX + 26.0f, coinY + 4.0f, 1.6f, 1.0f, 0.95f, 0.25f, 1.0f);
 
-    // 6. Kill Count Display (below coins)
-    float killX = screenW - 200.0f;
-    float killY = 87.0f;
-    renderer.drawRect(killX, killY, 175.0f, 22.0f, 0.15f, 0.15f, 0.20f, 0.85f);
-    renderer.drawTextWithShadow("KILLS: " + std::to_string(totalKills), killX + 12.0f, killY + 3.0f, 1.8f, 0.95f, 0.35f, 0.35f, 1.0f);
+    float killY = 80.0f;
+    renderer.drawRect(statsX, killY, 140.0f, 20.0f, 0.12f, 0.14f, 0.18f, 0.90f);
+    renderer.drawTextWithShadow("KILLS: " + std::to_string(totalKills), statsX + 10.0f, killY + 3.0f, 1.5f, 0.95f, 0.35f, 0.35f, 1.0f);
 
     // 7. Mission Objective Indicator (top-center)
     float objW = 320.0f;
@@ -109,6 +100,29 @@ void HUD::render(Engine::Renderer& renderer,
         // Orange/Amber indicator: Clear waves or survive
         renderer.drawRect(objX + 2.0f, objY + 2.0f, objW - 4.0f, 22.0f, 0.70f, 0.40f, 0.1f, 0.9f);
         renderer.drawTextWithShadow("SURVIVE CURRENT WAVE", screenW * 0.5f, objY + 5.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+    }
+
+    // 5. Weapon and Ammo Display (bottom-right)
+    const Game::Weapon* weapon = player.getCurrentWeapon();
+    if (weapon) {
+        float ammoStartX = screenW - 240.0f;
+        float ammoStartY = screenH - 65.0f;
+
+        // Weapon name banner
+        renderer.drawRect(ammoStartX - 10.0f, ammoStartY - 24.0f, 230.0f, 60.0f, 0.10f, 0.12f, 0.15f, 0.85f);
+        renderer.drawRect(ammoStartX - 10.0f, ammoStartY - 24.0f, 4.0f, 60.0f, 0.85f, 0.65f, 0.20f, 1.0f);
+        renderer.drawTextWithShadow(weapon->getData().name, ammoStartX + 5.0f, ammoStartY - 18.0f, 2.0f, 1.0f, 0.9f, 0.3f, 1.0f);
+
+        if (weapon->isReloading()) {
+            float reloadW = 180.0f;
+            float reloadH = 16.0f;
+            renderer.drawRect(ammoStartX, ammoStartY + 8.0f, reloadW, reloadH, 0.2f, 0.2f, 0.2f, 0.8f);
+            renderer.drawRect(ammoStartX, ammoStartY + 8.0f, reloadW * weapon->getReloadProgress(), reloadH, 0.95f, 0.8f, 0.1f, 0.9f);
+            renderer.drawTextWithShadow("RELOADING...", ammoStartX + 25.0f, ammoStartY + 9.0f, 1.6f, 1.0f, 0.3f, 0.3f, 1.0f);
+        } else {
+            std::string countStr = std::to_string(weapon->getCurrentAmmo()) + " / " + std::to_string(weapon->getReserveAmmo());
+            renderer.drawTextWithShadow(countStr, ammoStartX + 5.0f, ammoStartY + 6.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f);
+        }
     }
 
     renderer.endScreenSpace();

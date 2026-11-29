@@ -52,6 +52,11 @@ public:
 
     void heal(float amount);
 
+    void setCharacterType(int type) { mCharacterType = type; }
+    int getCharacterType() const { return mCharacterType; }
+
+    void triggerMuzzleFlash() { mMuzzleFlashTimer = 0.08f; }
+
 private:
     float mStamina = 100.0f;
     float mMaxStamina = 100.0f;
@@ -59,6 +64,9 @@ private:
 
     float mInvulnerabilityTimer = 0.0f;
     int mCoins = 0;
+    int mCharacterType = 0; // 0 = Vikram (Commando), 1 = Priya (Spec-Ops)
+    float mWalkAnimTimer = 0.0f;
+    float mMuzzleFlashTimer = 0.0f;
 
     Engine::Vec2 mFacingDirection{1.0f, 0.0f};
 

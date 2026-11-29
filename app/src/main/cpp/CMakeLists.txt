@@ -17,6 +17,9 @@ file(GLOB_RECURSE GAME_SOURCES
     "ui/*.cpp"
     "main.cpp"
 )
+list(APPEND GAME_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/engine/TextureManager.cpp"
+)
 
 add_library(zomasurvadh SHARED ${GAME_SOURCES})
 

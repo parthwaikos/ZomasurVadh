@@ -1,5 +1,6 @@
 #include "TileMap.h"
 #include "AssetManager.h"
+#include "TextureManager.h"
 #include "Log.h"
 #include <sstream>
 #include <algorithm>
@@ -142,43 +143,54 @@ void TileMap::render(Engine::Renderer& renderer) {
             float worldY = static_cast<float>(y) * TILE_SIZE;
             TileType type = mGrid[y][x];
 
+            float cx = worldX + TILE_SIZE * 0.5f;
+            float cy = worldY + TILE_SIZE * 0.5f;
+            auto& tm = Engine::TextureManager::getInstance();
+
             switch (type) {
-                case TileType::WALL:
-                    // Brown wall
-                    renderer.drawRect(worldX, worldY, TILE_SIZE, TILE_SIZE,
-                                      0.40f, 0.25f, 0.12f, 1.0f);
-                    // Subtle 3D edge highlight
-                    renderer.drawRect(worldX, worldY, TILE_SIZE, 3.0f,
-                                      0.55f, 0.35f, 0.18f, 1.0f);
-                    renderer.drawRect(worldX, worldY, 3.0f, TILE_SIZE,
-                                      0.55f, 0.35f, 0.18f, 1.0f);
-                    break;
+                case TileType::WALL: {
+                    // Alternate between ruined brick, tin roof, and concrete
+                    Engine::SpriteId wallSprite = ((x + y) % 3 == 0) 
+                        ? Engine::SpriteId::TILE_WALL_TIN_ROOF 
+                        : (((x * 3 + y) % 5 == 0) ? Engine::SpriteId::TILE_WALL_CONCRETE : Engine::SpriteId::TILE_WALL_RUINED_BRICK);
 
-                case TileType::WATER:
-                    // Dark blue water
-                    renderer.drawRect(worldX, worldY, TILE_SIZE, TILE_SIZE,
-                                      0.10f, 0.18f, 0.45f, 1.0f);
+                    // Drop shadow underneath wall
+                    renderer.drawRect(worldX + 4.0f, worldY + 4.0f, TILE_SIZE, TILE_SIZE, 0.0f, 0.0f, 0.0f, 0.35f);
+                    tm.drawSprite(renderer, wallSprite, cx, cy, TILE_SIZE, TILE_SIZE);
                     break;
+                }
 
-                case TileType::EXIT_POINT:
-                    // Green tint exit area
-                    renderer.drawRect(worldX, worldY, TILE_SIZE, TILE_SIZE,
-                                      0.20f, 0.70f, 0.30f, 0.85f);
+                case TileType::WATER: {
+                    tm.drawSprite(renderer, Engine::SpriteId::TILE_WATER_PUDDLE, cx, cy, TILE_SIZE, TILE_SIZE);
+                    break;
+                }
+
+                case TileType::EXIT_POINT: {
+                    tm.drawSprite(renderer, Engine::SpriteId::TILE_STREET_ASPHALT, cx, cy, TILE_SIZE, TILE_SIZE);
+                    // Glowing extraction zone overlay
+                    renderer.drawRect(worldX + 2.0f, worldY + 2.0f, TILE_SIZE - 4.0f, TILE_SIZE - 4.0f,
+                                      0.2f, 0.85f, 0.35f, 0.45f);
                     renderer.drawRect(worldX + 8.0f, worldY + 8.0f, TILE_SIZE - 16.0f, TILE_SIZE - 16.0f,
-                                      0.30f, 0.90f, 0.40f, 0.90f);
+                                      0.4f, 1.0f, 0.5f, 0.65f);
+                    renderer.drawLight(cx, cy, TILE_SIZE * 1.2f, 0.2f, 0.9f, 0.4f, 0.35f);
                     break;
+                }
 
                 case TileType::SPAWN_POINT:
                 case TileType::ZOMBIE_SPAWN:
                 case TileType::FLOOR:
-                default:
-                    // Dark gray street / floor
-                    renderer.drawRect(worldX, worldY, TILE_SIZE, TILE_SIZE,
-                                      0.20f, 0.20f, 0.22f, 1.0f);
-                    // Floor tile subtle inner border
-                    renderer.drawRect(worldX + 1.0f, worldY + 1.0f, TILE_SIZE - 2.0f, TILE_SIZE - 2.0f,
-                                      0.23f, 0.23f, 0.25f, 1.0f);
+                default: {
+                    // Varied weathered street terrain
+                    int pattern = (x * 7 + y * 13) % 7;
+                    Engine::SpriteId floorSprite = Engine::SpriteId::TILE_STREET_ASPHALT;
+                    if (pattern == 1 || pattern == 3) {
+                        floorSprite = Engine::SpriteId::TILE_STREET_CRACKED;
+                    } else if (pattern == 2) {
+                        floorSprite = Engine::SpriteId::TILE_PAVEMENT_STONE;
+                    }
+                    tm.drawSprite(renderer, floorSprite, cx, cy, TILE_SIZE, TILE_SIZE);
                     break;
+                }
             }
         }
     }
