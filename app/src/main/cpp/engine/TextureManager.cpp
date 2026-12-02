@@ -509,6 +509,23 @@ void TextureManager::generateProceduralAtlas() {
             // Massive club arms
             fillRect(cx + 18, cy - 6, 24, 12, 75, 40, 40, 255);
             fillRect(cx - 6,  cy + 14, 20, 12, 75, 40, 40, 255);
+        } else if (type == 4) {
+            // ELITE STALKER: Armored midnight-indigo hunter with glowing violet/cyan eyes & blade claws
+            fillRect(cx - 12, cy + 10 + legOffset, 7, 12, 25, 25, 45, 255);
+            fillRect(cx + 5,  cy + 10 - legOffset, 7, 12, 25, 25, 45, 255);
+
+            fillRect(cx - 16, cy - 10, 32, 22, 45, 35, 85, 255); // Armored tactical vest
+            fillRect(cx - 12, cy - 8,  24, 18, 70, 50, 130, 255);
+            fillRect(cx - 18, cy - 8,  6,  10, 130, 90, 210, 255); // Shoulder armor
+            fillRect(cx + 12, cy - 8,  6,  10, 130, 90, 210, 255);
+
+            fillCircle(cx, cy - 7, 10, 80, 70, 120, 255); // Pale violet head
+            fillCircle(cx - 4, cy - 8, 2, 100, 245, 255, 255); // Electric cyan glowing eyes
+            fillCircle(cx + 4, cy - 8, 2, 100, 245, 255, 255);
+
+            // Razor claws
+            fillRect(cx + 10, cy - 3, 22, 4, 190, 195, 220, 255);
+            fillRect(cx + 8,  cy - 11, 22, 4, 190, 195, 220, 255);
         }
     };
 
@@ -524,7 +541,7 @@ void TextureManager::generateProceduralAtlas() {
     registerSprite(SpriteId::ZOMBIE_RUNNER_WALK2, 51);
     drawZombie(51, 1, 2);
 
-    // Spitters (Cells 52, 53)
+    // Spitters / Brute Tanks (Cells 52, 53)
     registerSprite(SpriteId::ZOMBIE_SPITTER_WALK1, 52);
     drawZombie(52, 2, 1);
     registerSprite(SpriteId::ZOMBIE_SPITTER_WALK2, 53);
@@ -535,6 +552,12 @@ void TextureManager::generateProceduralAtlas() {
     drawZombie(54, 3, 1);
     registerSprite(SpriteId::ZOMBIE_BOSS_WALK2, 55);
     drawZombie(55, 3, 2);
+
+    // Elite Stalkers (Cells 56, 57)
+    registerSprite(SpriteId::ZOMBIE_ELITE_WALK1, 56);
+    drawZombie(56, 4, 1);
+    registerSprite(SpriteId::ZOMBIE_ELITE_WALK2, 57);
+    drawZombie(57, 4, 2);
 
     // ==========================================
     // 5. DECALS, VFX & ICONS

@@ -176,16 +176,15 @@ bool Zombie::checkAndExecuteAttack(Player& player) {
 }
 
 void Zombie::takeDamage(float damage) {
-    if (!mActive) return;
+    if (!mActive || mAIState == AIState::DEAD) return;
 
     mHealth -= damage;
     Engine::AudioManager::getInstance().playSound(Engine::SoundId::ZOMBIE_HIT);
 
     if (mHealth <= 0.0f) {
         mHealth = 0.0f;
-        mActive = false;
         mAIState = AIState::DEAD;
-        Engine::AudioManager::getInstance().playSound(Engine::SoundId::ZOMBIE_DEATH);
+        // Keep mActive = true until GameWorld::update processes onZombieDeath() & mZombiesKilled++
     } else {
         // Stagger when taking heavy damage or boss with small chance
         if (damage >= 20.0f && mType != ZombieType::BOSS) {
@@ -213,28 +212,37 @@ void Zombie::render(Engine::Renderer& renderer) {
             break;
         case ZombieType::FAST:
             spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_RUNNER_WALK1 : Engine::SpriteId::ZOMBIE_RUNNER_WALK2;
-            spriteW = 44.0f; spriteH = 44.0f;
+            spriteW = 42.0f; spriteH = 42.0f;
             break;
         case ZombieType::TANK:
-        case ZombieType::ELITE:
             spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_SPITTER_WALK1 : Engine::SpriteId::ZOMBIE_SPITTER_WALK2;
-            spriteW = 54.0f; spriteH = 54.0f;
+            spriteW = 60.0f; spriteH = 60.0f;
+            break;
+        case ZombieType::ELITE:
+            spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_ELITE_WALK1 : Engine::SpriteId::ZOMBIE_ELITE_WALK2;
+            spriteW = 50.0f; spriteH = 50.0f;
             break;
         case ZombieType::BOSS:
             spriteId = (walkFrame == 1) ? Engine::SpriteId::ZOMBIE_BOSS_WALK1 : Engine::SpriteId::ZOMBIE_BOSS_WALK2;
-            spriteW = 82.0f; spriteH = 82.0f;
+            spriteW = 86.0f; spriteH = 86.0f;
             break;
     }
 
     // 1. Drop shadow
     renderer.drawCircle(center.x + 2.0f, center.y + 4.0f, spriteW * 0.35f, 0.0f, 0.0f, 0.0f, 0.40f, 16);
 
-    // 2. Boss menacing red aura / glow
+    // 2. Class-specific ground aura / glow
     if (mType == ZombieType::BOSS) {
-        renderer.drawLight(center.x, center.y, 110.0f, 0.9f, 0.15f, 0.15f, 0.45f);
-    } else if (mType == ZombieType::TANK || mType == ZombieType::ELITE) {
-        // Toxic green radiation glow around spitter
-        renderer.drawLight(center.x, center.y, 65.0f, 0.2f, 0.9f, 0.3f, 0.25f);
+        renderer.drawLight(center.x, center.y, 120.0f, 0.95f, 0.12f, 0.12f, 0.55f);
+    } else if (mType == ZombieType::TANK) {
+        // Toxic green radiation glow around bloated Tank Brute
+        renderer.drawLight(center.x, center.y, 75.0f, 0.2f, 0.95f, 0.3f, 0.35f);
+    } else if (mType == ZombieType::ELITE) {
+        // Violet cyber-infection aura around Stalker
+        renderer.drawLight(center.x, center.y, 70.0f, 0.6f, 0.25f, 0.95f, 0.35f);
+    } else if (mType == ZombieType::FAST) {
+        // Fiery orange rush aura around Runner
+        renderer.drawLight(center.x, center.y, 50.0f, 0.95f, 0.45f, 0.1f, 0.22f);
     }
 
     // 3. Render animated zombie sprite
@@ -242,18 +250,29 @@ void Zombie::render(Engine::Renderer& renderer) {
     float hitR = (mStaggerTimer > 0.0f) ? 1.5f : 1.0f;
     tm.drawSprite(renderer, spriteId, center.x, center.y, spriteW, spriteH, mFacingAngle, hitR, 1.0f, 1.0f, hitAlpha);
 
-    // 4. Tactical Health Bar above zombie
-    if (mHealth < mMaxHealth) {
-        float barW = spriteW * 0.9f;
-        float barH = 5.0f;
-        float barX = center.x - barW * 0.5f;
-        float barY = center.y - spriteH * 0.55f;
+    // 4. Overhead Class Tag & Tactical Health Bar
+    float barW = spriteW * 0.9f;
+    float barH = 5.0f;
+    float barX = center.x - barW * 0.5f;
+    float barY = center.y - spriteH * 0.58f;
+
+    if (mType == ZombieType::FAST) {
+        renderer.drawTextWithShadow("RUNNER", center.x, barY - 12.0f, 1.15f, 1.0f, 0.55f, 0.2f, 0.9f, true, 1.0f);
+    } else if (mType == ZombieType::TANK) {
+        renderer.drawTextWithShadow("BRUTE", center.x, barY - 12.0f, 1.25f, 0.35f, 1.0f, 0.4f, 0.95f, true, 1.0f);
+    } else if (mType == ZombieType::ELITE) {
+        renderer.drawTextWithShadow("STALKER", center.x, barY - 12.0f, 1.25f, 0.75f, 0.5f, 1.0f, 0.95f, true, 1.0f);
+    } else if (mType == ZombieType::BOSS) {
+        renderer.drawTextWithShadow("ZOMASUR BOSS", center.x, barY - 14.0f, 1.5f, 1.0f, 0.2f, 0.2f, 1.0f, true, 1.5f);
+    }
+
+    if (mHealth < mMaxHealth || mType == ZombieType::BOSS || mType == ZombieType::TANK || mType == ZombieType::ELITE) {
         float healthPct = Engine::clamp(mHealth / mMaxHealth, 0.0f, 1.0f);
 
         // Border & background
         renderer.drawRect(barX - 1.0f, barY - 1.0f, barW + 2.0f, barH + 2.0f, 0.05f, 0.05f, 0.05f, 0.9f);
         renderer.drawRect(barX, barY, barW, barH, 0.25f, 0.08f, 0.08f, 0.85f);
-        // Foreground fill (red or amber)
+        // Foreground fill
         renderer.drawRect(barX, barY, barW * healthPct, barH, 0.95f, 0.2f, 0.2f, 0.95f);
     }
 }

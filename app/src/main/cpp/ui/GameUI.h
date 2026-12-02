@@ -18,7 +18,7 @@ public:
     void handleTouchUp(int touchId);
     void update();
     void render(Engine::Renderer& renderer, const Game::Player& player,
-                int currentWave, int totalKills, int coins, bool objectiveComplete);
+                int currentWave, int targetWaves, int totalKills, int coins, bool objectiveComplete);
 
     Engine::Vec2 getMoveDirection() const;
     Engine::Vec2 getAimDirection() const;

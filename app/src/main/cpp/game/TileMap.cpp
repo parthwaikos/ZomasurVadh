@@ -4,6 +4,7 @@
 #include "Log.h"
 #include <sstream>
 #include <algorithm>
+#include <queue>
 
 namespace Game {
 
@@ -21,6 +22,7 @@ bool TileMap::loadFromString(const std::string& content) {
     mSpawnPoints.clear();
     mExitPoints.clear();
     mZombieSpawnPoints.clear();
+    mWalkableTiles.clear();
 
     std::stringstream ss(content);
     std::string line;
@@ -87,8 +89,75 @@ bool TileMap::loadFromString(const std::string& content) {
         }
     }
 
-    LOGI("TileMap loaded successfully: %dx%d (Spawns: %zu, Exits: %zu, ZombieSpawns: %zu)",
-         mWidth, mHeight, mSpawnPoints.size(), mExitPoints.size(), mZombieSpawnPoints.size());
+    // Run BFS flood-fill from player spawn(s) so only reachable zombie spawns and floor tiles are used
+    std::vector<std::vector<bool>> reachable(mHeight, std::vector<bool>(mWidth, false));
+    std::queue<std::pair<int, int>> bfsQueue;
+
+    for (const auto& sp : mSpawnPoints) {
+        int sx = static_cast<int>(sp.x / TILE_SIZE);
+        int sy = static_cast<int>(sp.y / TILE_SIZE);
+        if (isWalkableTile(sx, sy) && !reachable[sy][sx]) {
+            reachable[sy][sx] = true;
+            bfsQueue.push({sx, sy});
+        }
+    }
+
+    // Fallback seed if no explicit 'S' was found
+    if (bfsQueue.empty()) {
+        for (int y = 0; y < mHeight && bfsQueue.empty(); ++y) {
+            for (int x = 0; x < mWidth; ++x) {
+                if (isWalkableTile(x, y)) {
+                    reachable[y][x] = true;
+                    bfsQueue.push({x, y});
+                    break;
+                }
+            }
+        }
+    }
+
+    const int dx[4] = {1, -1, 0, 0};
+    const int dy[4] = {0, 0, 1, -1};
+    while (!bfsQueue.empty()) {
+        auto [cx, cy] = bfsQueue.front();
+        bfsQueue.pop();
+
+        for (int dir = 0; dir < 4; ++dir) {
+            int nx = cx + dx[dir];
+            int ny = cy + dy[dir];
+            if (isWalkableTile(nx, ny) && !reachable[ny][nx]) {
+                reachable[ny][nx] = true;
+                bfsQueue.push({nx, ny});
+            }
+        }
+    }
+
+    // Filter zombie spawns to only those reachable from player spawn
+    std::vector<Engine::Vec2> validZombieSpawns;
+    for (const auto& zp : mZombieSpawnPoints) {
+        int zx = static_cast<int>(zp.x / TILE_SIZE);
+        int zy = static_cast<int>(zp.y / TILE_SIZE);
+        if (zx >= 0 && zx < mWidth && zy >= 0 && zy < mHeight && reachable[zy][zx]) {
+            validZombieSpawns.push_back(zp);
+        } else {
+            LOGW("Filtered unreachable zombie spawn at tile (%d, %d)", zx, zy);
+        }
+    }
+    mZombieSpawnPoints = std::move(validZombieSpawns);
+
+    // Collect reachable walkable street/floor tiles for ammo & health supply spawns
+    for (int y = 0; y < mHeight; ++y) {
+        for (int x = 0; x < mWidth; ++x) {
+            if (reachable[y][x] && mGrid[y][x] == TileType::FLOOR) {
+                mWalkableTiles.emplace_back(
+                    static_cast<float>(x) * TILE_SIZE + TILE_SIZE * 0.5f,
+                    static_cast<float>(y) * TILE_SIZE + TILE_SIZE * 0.5f
+                );
+            }
+        }
+    }
+
+    LOGI("TileMap loaded successfully: %dx%d (Spawns: %zu, Exits: %zu, ReachableZombieSpawns: %zu, WalkableFloors: %zu)",
+         mWidth, mHeight, mSpawnPoints.size(), mExitPoints.size(), mZombieSpawnPoints.size(), mWalkableTiles.size());
     return true;
 }
 

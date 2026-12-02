@@ -175,6 +175,26 @@ void Player::heal(float amount) {
     mHealth = std::min(mHealth + amount, mMaxHealth);
 }
 
+bool Player::addAmmoToFirearms(int amount) {
+    if (!mActive || amount <= 0) return false;
+    bool addedAny = false;
+    for (auto& weapon : mWeapons) {
+        if (!weapon) continue;
+        const auto& data = weapon->getData();
+        if (data.magSize == -1) continue; // Skip melee knife
+
+        if (weapon->getReserveAmmo() < data.maxReserve) {
+            weapon->addAmmo(amount);
+            addedAny = true;
+        }
+        // Auto-reload if magazine is empty and reserve now has ammo
+        if (weapon->getCurrentAmmo() == 0 && weapon->getReserveAmmo() > 0 && !weapon->isReloading()) {
+            weapon->reload();
+        }
+    }
+    return addedAny;
+}
+
 void Player::render(Engine::Renderer& renderer) {
     if (!mActive) return;
 

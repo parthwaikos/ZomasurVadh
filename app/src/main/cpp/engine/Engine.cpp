@@ -297,6 +297,7 @@ void Engine::render() {
             mWorld.render(mRenderer);
             mGameUI.render(mRenderer, mWorld.getPlayer(),
                            mWorld.getCurrentWave(),
+                           mWorld.getTargetWaves(),
                            mWorld.getZombiesKilled(),
                            mWorld.getCoins(),
                            mWorld.isObjectiveComplete());
@@ -494,9 +495,7 @@ int32_t Engine::handleInput(const AInputEvent* event) {
                         case UI::MenuAction::BUY_ITEM_AMMO:
                             if (mWorld.getCoins() >= 30) {
                                 mWorld.getPlayer().addCoins(-30);
-                                if (mWorld.getPlayer().getCurrentWeapon()) {
-                                    mWorld.getPlayer().getCurrentWeapon()->addAmmo(60);
-                                }
+                                mWorld.getPlayer().addAmmoToFirearms(60);
                                 AudioManager::getInstance().playSound(SoundId::RELOAD);
                             }
                             break;
@@ -614,6 +613,7 @@ void Engine::loadGameProgress() {
     int levelIndex = std::clamp(mSaveData.currentLevel - 1, 0, mWorld.getMissionManager().getLevelCount() - 1);
     mWorld.loadLevel(levelIndex);
     mWorld.getPlayer().addCoins(mSaveData.coins);
+    mWorld.getPlayer().setCharacterType(mSelectedCharacter);
     if (mSelectedCharacter == 1) {
         mWorld.getPlayer().setColor(0.25f, 0.6f, 0.95f, 1.0f);
     } else {

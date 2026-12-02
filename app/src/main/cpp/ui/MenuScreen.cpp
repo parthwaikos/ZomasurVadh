@@ -632,12 +632,12 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
         }
 
         case Game::GameState::CHARACTER_SELECT: {
-            float cardW = 160.0f;
-            float cardH = 200.0f;
-            float maleX = w * 0.25f - 80.0f;
-            float maleY = h * 0.4f;
-            float femaleX = w * 0.75f - 80.0f;
-            float femaleY = h * 0.4f;
+            float cardW = 180.0f;
+            float cardH = 220.0f;
+            float maleX = w * 0.28f - cardW * 0.5f;
+            float maleY = h * 0.38f;
+            float femaleX = w * 0.72f - cardW * 0.5f;
+            float femaleY = h * 0.38f;
 
             if (Engine::Rect(maleX, maleY, cardW, cardH).contains(x, y)) {
                 Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);
@@ -662,11 +662,11 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
         }
 
         case Game::GameState::LEVEL_SELECT: {
-            float btnW = 400.0f;
-            float btnH = 60.0f;
+            float btnW = 460.0f;
+            float btnH = 55.0f;
             float btnX = cx - btnW * 0.5f;
-            float startY = h * 0.24f;
-            float spacing = 75.0f;
+            float startY = h * 0.22f;
+            float spacing = 70.0f;
 
             if (Engine::Rect(btnX, startY, btnW, btnH).contains(x, y)) {
                 if (mUnlockedLevels >= 1) {
@@ -738,10 +738,10 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
         case Game::GameState::SHOP: {
             float cardW = 320.0f;
             float cardH = 95.0f;
-            float leftColX = cx - cardW - 20.0f;
-            float rightColX = cx + 20.0f;
-            float row1Y = h * 0.20f;
-            float row2Y = h * 0.38f;
+            float leftColX = cx - cardW - 15.0f;
+            float rightColX = cx + 15.0f;
+            float row1Y = h * 0.18f;
+            float row2Y = h * 0.36f;
 
             if (Engine::Rect(leftColX, row1Y, cardW, cardH).contains(x, y)) {
                 return MenuAction::BUY_WEAPON_SHOTGUN;
@@ -757,7 +757,7 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
             }
 
             // Consumables
-            float itemRowY = h * 0.58f;
+            float itemRowY = h * 0.56f;
             float itemCardH = 80.0f;
             if (Engine::Rect(leftColX, itemRowY, cardW, itemCardH).contains(x, y)) {
                 return MenuAction::BUY_ITEM_HEALTH;
@@ -779,10 +779,10 @@ MenuAction MenuScreen::handleTouch(Game::GameState currentState, float x, float 
         }
 
         case Game::GameState::SETTINGS: {
-            float settingW = 440.0f;
+            float settingW = 480.0f;
             float settingH = 60.0f;
             float settingX = cx - settingW * 0.5f;
-            float audioY = h * 0.32f;
+            float audioY = h * 0.30f;
 
             if (Engine::Rect(settingX, audioY, settingW, settingH).contains(x, y)) {
                 Engine::AudioManager::getInstance().playSound(Engine::SoundId::MENU_CLICK);

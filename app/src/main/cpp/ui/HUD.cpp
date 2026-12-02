@@ -8,6 +8,7 @@ namespace UI {
 void HUD::render(Engine::Renderer& renderer,
                 const Game::Player& player,
                 int currentWave,
+                int targetWaves,
                 int totalKills,
                 int coins,
                 bool objectiveComplete) {
@@ -76,7 +77,8 @@ void HUD::render(Engine::Renderer& renderer,
     float statsX = screenW - 225.0f;
     float waveY = 25.0f;
     renderer.drawRect(statsX, waveY, 140.0f, 24.0f, 0.12f, 0.14f, 0.18f, 0.90f);
-    renderer.drawTextWithShadow("WAVE " + std::to_string(currentWave), statsX + 10.0f, waveY + 4.0f, 1.8f, 1.0f, 0.85f, 0.2f, 1.0f);
+    std::string waveStr = "WAVE " + std::to_string(currentWave) + "/" + std::to_string(targetWaves);
+    renderer.drawTextWithShadow(waveStr, statsX + 10.0f, waveY + 4.0f, 1.8f, 1.0f, 0.85f, 0.2f, 1.0f);
 
     float coinY = 54.0f;
     renderer.drawRect(statsX, coinY, 140.0f, 22.0f, 0.12f, 0.14f, 0.18f, 0.90f);
@@ -88,18 +90,20 @@ void HUD::render(Engine::Renderer& renderer,
     renderer.drawTextWithShadow("KILLS: " + std::to_string(totalKills), statsX + 10.0f, killY + 3.0f, 1.5f, 0.95f, 0.35f, 0.35f, 1.0f);
 
     // 7. Mission Objective Indicator (top-center)
-    float objW = 320.0f;
+    float objW = 340.0f;
     float objX = screenW * 0.5f - objW * 0.5f;
     float objY = 25.0f;
     renderer.drawRect(objX, objY, objW, 26.0f, 0.12f, 0.12f, 0.15f, 0.9f);
     if (objectiveComplete) {
-        // Bright green indicator: Escape to exit!
         renderer.drawRect(objX + 2.0f, objY + 2.0f, objW - 4.0f, 22.0f, 0.15f, 0.65f, 0.25f, 0.9f);
-        renderer.drawTextWithShadow("EXTRACTION READY - REACH EXIT!", screenW * 0.5f, objY + 5.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+        renderer.drawTextWithShadow("ALL WAVES CLEARED! REGION UNLOCKED!", screenW * 0.5f, objY + 5.0f, 1.55f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+    } else if (currentWave >= targetWaves) {
+        renderer.drawRect(objX + 2.0f, objY + 2.0f, objW - 4.0f, 22.0f, 0.75f, 0.18f, 0.18f, 0.9f);
+        renderer.drawTextWithShadow("FINAL WAVE! CLEAR ZOMBIES TO WIN!", screenW * 0.5f, objY + 5.0f, 1.55f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     } else {
-        // Orange/Amber indicator: Clear waves or survive
         renderer.drawRect(objX + 2.0f, objY + 2.0f, objW - 4.0f, 22.0f, 0.70f, 0.40f, 0.1f, 0.9f);
-        renderer.drawTextWithShadow("SURVIVE CURRENT WAVE", screenW * 0.5f, objY + 5.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
+        std::string objStr = "CLEAR WAVE " + std::to_string(currentWave) + " OF " + std::to_string(targetWaves);
+        renderer.drawTextWithShadow(objStr, screenW * 0.5f, objY + 5.0f, 1.7f, 1.0f, 1.0f, 1.0f, 1.0f, true);
     }
 
     // 5. Weapon and Ammo Display (bottom-right)

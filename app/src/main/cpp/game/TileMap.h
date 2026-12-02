@@ -36,6 +36,7 @@ public:
     const std::vector<Engine::Vec2>& getSpawnPoints() const { return mSpawnPoints; }
     const std::vector<Engine::Vec2>& getExitPoints() const { return mExitPoints; }
     const std::vector<Engine::Vec2>& getZombieSpawnPoints() const { return mZombieSpawnPoints; }
+    const std::vector<Engine::Vec2>& getWalkableTiles() const { return mWalkableTiles; }
 
     int getWidth() const { return mWidth; }
     int getHeight() const { return mHeight; }
@@ -51,6 +52,7 @@ private:
     std::vector<Engine::Vec2> mSpawnPoints;
     std::vector<Engine::Vec2> mExitPoints;
     std::vector<Engine::Vec2> mZombieSpawnPoints;
+    std::vector<Engine::Vec2> mWalkableTiles;
 };
 
 } // namespace Game

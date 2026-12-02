@@ -33,11 +33,7 @@ bool Pickup::apply(Player& player) {
         case PickupType::AMMO_SHOTGUN:
         case PickupType::AMMO_SNIPER:
         case PickupType::AMMO_LMG: {
-            Weapon* current = player.getCurrentWeapon();
-            if (current) {
-                current->addAmmo(mAmount);
-                collected = true;
-            }
+            collected = player.addAmmoToFirearms(mAmount);
             break;
         }
 
@@ -60,7 +56,7 @@ bool Pickup::apply(Player& player) {
 }
 
 Engine::Rect Pickup::getBounds() const {
-    return Engine::Rect(mPosition.x, mPosition.y, 20.0f, 20.0f);
+    return Engine::Rect(mPosition.x - 4.0f, mPosition.y - 4.0f, 32.0f, 32.0f);
 }
 
 void Pickup::render(Engine::Renderer& renderer) {

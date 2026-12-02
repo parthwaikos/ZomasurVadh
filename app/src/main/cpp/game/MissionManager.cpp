@@ -41,122 +41,92 @@ void MissionManager::init() {
 void MissionManager::setupLevels() {
     mLevels.clear();
 
-    // 1. Pune Outskirts
+    // 1. Pune Outskirts (3 Waves)
     {
         LevelConfig lvl;
         lvl.levelId = 1;
         lvl.name = "Pune";
         lvl.mapFile = "maps/pune_level1.txt";
         lvl.difficulty = 1;
-        lvl.targetWaves = 5;
-        lvl.rewardCoins = 100;
+        lvl.targetWaves = 3;
+        lvl.rewardCoins = 150;
         lvl.hasBoss = false;
         lvl.bossWave = 0;
 
         MissionObjective o1;
         o1.type = MissionObjective::Type::SURVIVE_WAVES;
-        o1.targetCount = 5;
+        o1.targetCount = 3;
         lvl.objectives.push_back(o1);
-
-        MissionObjective o2;
-        o2.type = MissionObjective::Type::REACH_EXIT;
-        o2.targetCount = 1;
-        lvl.objectives.push_back(o2);
 
         mLevels.push_back(lvl);
     }
 
-    // 2. Mumbai Metro
+    // 2. Mumbai Metro (3 Waves)
     {
         LevelConfig lvl;
         lvl.levelId = 2;
         lvl.name = "Mumbai";
         lvl.mapFile = "maps/mumbai_level2.txt";
         lvl.difficulty = 2;
-        lvl.targetWaves = 7;
-        lvl.rewardCoins = 200;
+        lvl.targetWaves = 3;
+        lvl.rewardCoins = 250;
         lvl.hasBoss = false;
         lvl.bossWave = 0;
 
         MissionObjective o1;
         o1.type = MissionObjective::Type::SURVIVE_WAVES;
-        o1.targetCount = 7;
+        o1.targetCount = 3;
         lvl.objectives.push_back(o1);
-
-        MissionObjective o2;
-        o2.type = MissionObjective::Type::KILL_ZOMBIES;
-        o2.targetCount = 30;
-        lvl.objectives.push_back(o2);
-
-        MissionObjective o3;
-        o3.type = MissionObjective::Type::REACH_EXIT;
-        o3.targetCount = 1;
-        lvl.objectives.push_back(o3);
 
         mLevels.push_back(lvl);
     }
 
-    // 3. Munnar Hills
+    // 3. Munnar Hills (3 Waves + Lab Boss on Wave 3)
     {
         LevelConfig lvl;
         lvl.levelId = 3;
         lvl.name = "Munnar";
         lvl.mapFile = "maps/munnar_level3.txt";
         lvl.difficulty = 3;
-        lvl.targetWaves = 8;
-        lvl.rewardCoins = 350;
+        lvl.targetWaves = 3;
+        lvl.rewardCoins = 400;
         lvl.hasBoss = true;
-        lvl.bossWave = 8;
+        lvl.bossWave = 3;
 
         MissionObjective o1;
         o1.type = MissionObjective::Type::SURVIVE_WAVES;
-        o1.targetCount = 8;
+        o1.targetCount = 3;
         lvl.objectives.push_back(o1);
 
         MissionObjective o2;
-        o2.type = MissionObjective::Type::KILL_ZOMBIES;
-        o2.targetCount = 50;
+        o2.type = MissionObjective::Type::DEFEAT_BOSS;
+        o2.targetCount = 1;
         lvl.objectives.push_back(o2);
-
-        MissionObjective o3;
-        o3.type = MissionObjective::Type::DEFEAT_BOSS;
-        o3.targetCount = 1;
-        lvl.objectives.push_back(o3);
 
         mLevels.push_back(lvl);
     }
 
-    // 4. Manali Pass
+    // 4. Manali Pass (3 Waves + Final Boss on Wave 3)
     {
         LevelConfig lvl;
         lvl.levelId = 4;
         lvl.name = "Manali";
         lvl.mapFile = "maps/manali_level4.txt";
         lvl.difficulty = 4;
-        lvl.targetWaves = 10;
-        lvl.rewardCoins = 500;
+        lvl.targetWaves = 3;
+        lvl.rewardCoins = 600;
         lvl.hasBoss = true;
-        lvl.bossWave = 10;
+        lvl.bossWave = 3;
 
         MissionObjective o1;
         o1.type = MissionObjective::Type::SURVIVE_WAVES;
-        o1.targetCount = 10;
+        o1.targetCount = 3;
         lvl.objectives.push_back(o1);
 
         MissionObjective o2;
-        o2.type = MissionObjective::Type::KILL_ZOMBIES;
-        o2.targetCount = 80;
+        o2.type = MissionObjective::Type::DEFEAT_BOSS;
+        o2.targetCount = 1;
         lvl.objectives.push_back(o2);
-
-        MissionObjective o3;
-        o3.type = MissionObjective::Type::DEFEAT_BOSS;
-        o3.targetCount = 1;
-        lvl.objectives.push_back(o3);
-
-        MissionObjective o4;
-        o4.type = MissionObjective::Type::REACH_EXIT;
-        o4.targetCount = 1;
-        lvl.objectives.push_back(o4);
 
         mLevels.push_back(lvl);
     }

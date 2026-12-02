@@ -126,7 +126,7 @@ bool GameUI::isSwitchWeaponPressed() const {
 }
 
 void GameUI::render(Engine::Renderer& renderer, const Game::Player& player,
-                    int currentWave, int totalKills, int coins, bool objectiveComplete) {
+                    int currentWave, int targetWaves, int totalKills, int coins, bool objectiveComplete) {
     renderer.beginScreenSpace();
 
     // Render Joysticks
@@ -143,7 +143,7 @@ void GameUI::render(Engine::Renderer& renderer, const Game::Player& player,
     renderer.endScreenSpace();
 
     // Render HUD on top
-    mHUD.render(renderer, player, currentWave, totalKills, coins, objectiveComplete);
+    mHUD.render(renderer, player, currentWave, targetWaves, totalKills, coins, objectiveComplete);
 }
 
 } // namespace UI

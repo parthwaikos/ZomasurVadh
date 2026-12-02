@@ -52,6 +52,7 @@ public:
     Player& getPlayer() { return mPlayer; }
 
     int getCurrentWave() const { return mCurrentWave; }
+    int getTargetWaves() const { return mTargetWaves; }
     int getZombiesKilled() const { return mZombiesKilled; }
     int getCoins() const { return mPlayer.getCoins(); }
     bool isObjectiveComplete() const { return mObjectiveComplete; }
@@ -64,6 +65,7 @@ private:
     void checkCollisions();
     void startNextWave();
     void spawnNextWaveZombie();
+    void spawnMapSupplies(int minAmmoCrates, int minHealthPacks);
     void checkMissionObjectives();
     void onZombieDeath(const Engine::Vec2& position);
 

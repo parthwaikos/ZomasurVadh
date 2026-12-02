@@ -18,35 +18,35 @@ bool GameWorld::init(int screenW, int screenH) {
     bool loaded = mTileMap.loadFromFile("maps/pune_level1.txt");
     if (!loaded) {
         LOGW("Could not load maps/pune_level1.txt via AssetManager, generating fallback urban map");
-        // Simple fallback map string
+        // Fallback urban map with open doorways (no trapped rooms)
         std::string fallback =
             "########################################\n"
             "#............Z.............Z..........E#\n"
-            "#.####.#######.#####.#######.#########.#\n"
+            "#.####.##..###.#####.##..###.#########.#\n"
             "#.####.#.....#.#####.#.....#.#########.#\n"
             "#.####.#..Z..#.#####.#..Z..#.#########.#\n"
             "#.####.#.....#.......#.....#...........#\n"
-            "#......#######.#####.#######.#########.#\n"
+            "#......##..###.##..#.##..###.#########.#\n"
             "#.####.........#...#.........#.......#.#\n"
-            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
-            "#......#.....#.#~~~#.#.....#.#.#...#.#.#\n"
-            "#.####.#..Z..#.~~~~#.#..Z..#.#.#.Z.#.#.#\n"
-            "#.####.#.....#.#####.#.....#.#.#####.#.#\n"
-            "#......#######.......#######.#.......#.#\n"
+            "#.####.##..###.#.~.#.##..###.#.##..#.#.#\n"
+            "#......#.....#.#~~~#.#.....#.#.#...#...#\n"
+            "#.####.#..Z..#.~~~~#.#..Z..#.#.#.Z.#...#\n"
+            "#.####.#.....#.#####.#.....#.#.##..#.#.#\n"
+            "#......##..###.......##..###.#.......#.#\n"
             "#.####.........#####.........#########.#\n"
-            "#.####.#######.#...#.#######...........#\n"
+            "#.####.##..###.#..##.##..###...........#\n"
             "#......#.....#.#.Z.#.#.....#.#########.#\n"
-            "#.####.#..Z..#.#####.#..Z..#.#.......#.#\n"
-            "#.####.#.....#.......#.....#.#.#####.#.#\n"
-            "#......#######.#####.#######.#.#...#.#.#\n"
-            "#.####.........#...#.........#.#.Z.#.#.#\n"
-            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
+            "#.####.#..Z..#.##..#.#..Z..#.#.......#.#\n"
+            "#.####.#.....#.......#.....#.#.##..#.#.#\n"
+            "#......##..###.###...##..###.#.#...#...#\n"
+            "#.####.........#...#.........#.#.Z.#...#\n"
+            "#.####.##..###.#.~.#.##..###.#.##..#.#.#\n"
             "#......#.....#.~~~~#.#.....#.#.......#.#\n"
             "#.####.#..Z..#.~~~.#.#..Z..#.#########.#\n"
-            "#.####.#.....#.#...#.#.....#...........#\n"
-            "#......#######.#####.#######.#########.#\n"
+            "#.####.#.....#.....#.#.....#...........#\n"
+            "#......##..###..####.##..###.#########.#\n"
             "#.####.......................#.......#.#\n"
-            "#.####.#######.#####.#######.#.#####.#.#\n"
+            "#.####.##..###.##..#.##..###.#.##..#.#.#\n"
             "#S.....#.....#.#...#.#.....#...#...#.#.#\n"
             "#......#..Z..#.#.Z.#.#..Z..#####.Z.#.#.#\n"
             "########################################\n";
@@ -61,7 +61,7 @@ bool GameWorld::init(int screenW, int screenH) {
 }
 
 void GameWorld::loadLevel(int levelIndex) {
-    mCurrentLevelIndex = levelIndex;
+    mCurrentLevelIndex = levelIndex + 1;
     mDecals.clear();
     mProps.clear();
 
@@ -70,23 +70,23 @@ void GameWorld::loadLevel(int levelIndex) {
     const auto& level = mMissionManager.getCurrentLevel();
     mTargetWaves = level.targetWaves;
 
-    // Spawn thematic props based on mission environment (matching reference art)
-    if (levelIndex == 1) { // Pune City Ruins (Image 2)
+    // Spawn thematic props based on mission environment (0=Pune, 1=Mumbai, 2=Munnar, 3=Manali)
+    if (mCurrentLevelIndex == 1) { // Pune City Ruins (Image 2)
         mProps.push_back({Engine::Vec2(480.0f, 320.0f), Engine::SpriteId::PROP_CAR_AMBASSADOR, 110.0f, 54.0f, 0.12f});
         mProps.push_back({Engine::Vec2(980.0f, 620.0f), Engine::SpriteId::PROP_CAR_AMBASSADOR, 110.0f, 54.0f, -0.22f});
         mProps.push_back({Engine::Vec2(1420.0f, 420.0f), Engine::SpriteId::PROP_CAR_AMBASSADOR, 110.0f, 54.0f, 1.45f});
         mProps.push_back({Engine::Vec2(740.0f, 850.0f), Engine::SpriteId::PROP_BARRICADE_SANDBAG, 60.0f, 60.0f, 0.0f});
         mProps.push_back({Engine::Vec2(1200.0f, 380.0f), Engine::SpriteId::PROP_BARRICADE_SANDBAG, 60.0f, 60.0f, 0.0f});
-    } else if (levelIndex == 2) { // Mumbai Quarantine Docks & Rain (Image 3)
+    } else if (mCurrentLevelIndex == 2) { // Mumbai Quarantine Docks & Rain (Image 3)
         mProps.push_back({Engine::Vec2(520.0f, 350.0f), Engine::SpriteId::PROP_CAR_POLICE, 110.0f, 54.0f, -0.15f});
         mProps.push_back({Engine::Vec2(880.0f, 700.0f), Engine::SpriteId::PROP_CAR_POLICE, 110.0f, 54.0f, 0.35f});
         mProps.push_back({Engine::Vec2(620.0f, 480.0f), Engine::SpriteId::PROP_BARRICADE_SANDBAG, 60.0f, 60.0f, 0.0f});
-    } else if (levelIndex == 3) { // Munnar Secret Bio-Lab (Image 4)
+    } else if (mCurrentLevelIndex == 3) { // Munnar Secret Bio-Lab (Image 4)
         mProps.push_back({Engine::Vec2(400.0f, 320.0f), Engine::SpriteId::PROP_CONTAINMENT_TUBE, 56.0f, 56.0f, 0.0f});
         mProps.push_back({Engine::Vec2(820.0f, 440.0f), Engine::SpriteId::PROP_CONTAINMENT_TUBE, 56.0f, 56.0f, 0.0f});
         mProps.push_back({Engine::Vec2(540.0f, 320.0f), Engine::SpriteId::PROP_LAB_CONSOLE, 56.0f, 56.0f, 0.0f});
         mProps.push_back({Engine::Vec2(960.0f, 600.0f), Engine::SpriteId::PROP_LAB_CONSOLE, 56.0f, 56.0f, 0.0f});
-    } else if (levelIndex == 4) { // Manali Mountain Stronghold (Image 5)
+    } else if (mCurrentLevelIndex == 4) { // Manali Mountain Stronghold (Image 5)
         mProps.push_back({Engine::Vec2(600.0f, 400.0f), Engine::SpriteId::PROP_BARRICADE_SANDBAG, 60.0f, 60.0f, 0.0f});
         mProps.push_back({Engine::Vec2(1000.0f, 700.0f), Engine::SpriteId::PROP_BARRICADE_SANDBAG, 60.0f, 60.0f, 0.0f});
     }
@@ -97,31 +97,31 @@ void GameWorld::loadLevel(int levelIndex) {
         std::string fallback =
             "########################################\n"
             "#............Z.............Z..........E#\n"
-            "#.####.#######.#####.#######.#########.#\n"
+            "#.####.##..###.#####.##..###.#########.#\n"
             "#.####.#.....#.#####.#.....#.#########.#\n"
             "#.####.#..Z..#.#####.#..Z..#.#########.#\n"
             "#.####.#.....#.......#.....#...........#\n"
-            "#......#######.#####.#######.#########.#\n"
+            "#......##..###.##..#.##..###.#########.#\n"
             "#.####.........#...#.........#.......#.#\n"
-            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
-            "#......#.....#.#~~~#.#.....#.#.#...#.#.#\n"
-            "#.####.#..Z..#.~~~~#.#..Z..#.#.#.Z.#.#.#\n"
-            "#.####.#.....#.#####.#.....#.#.#####.#.#\n"
-            "#......#######.......#######.#.......#.#\n"
+            "#.####.##..###.#.~.#.##..###.#.##..#.#.#\n"
+            "#......#.....#.#~~~#.#.....#.#.#...#...#\n"
+            "#.####.#..Z..#.~~~~#.#..Z..#.#.#.Z.#...#\n"
+            "#.####.#.....#.#####.#.....#.#.##..#.#.#\n"
+            "#......##..###.......##..###.#.......#.#\n"
             "#.####.........#####.........#########.#\n"
-            "#.####.#######.#...#.#######...........#\n"
+            "#.####.##..###.#..##.##..###...........#\n"
             "#......#.....#.#.Z.#.#.....#.#########.#\n"
-            "#.####.#..Z..#.#####.#..Z..#.#.......#.#\n"
-            "#.####.#.....#.......#.....#.#.#####.#.#\n"
-            "#......#######.#####.#######.#.#...#.#.#\n"
-            "#.####.........#...#.........#.#.Z.#.#.#\n"
-            "#.####.#######.#.~.#.#######.#.#####.#.#\n"
+            "#.####.#..Z..#.##..#.#..Z..#.#.......#.#\n"
+            "#.####.#.....#.......#.....#.#.##..#.#.#\n"
+            "#......##..###.###...##..###.#.#...#...#\n"
+            "#.####.........#...#.........#.#.Z.#...#\n"
+            "#.####.##..###.#.~.#.##..###.#.##..#.#.#\n"
             "#......#.....#.~~~~#.#.....#.#.......#.#\n"
             "#.####.#..Z..#.~~~.#.#..Z..#.#########.#\n"
-            "#.####.#.....#.#...#.#.....#...........#\n"
-            "#......#######.#####.#######.#########.#\n"
+            "#.####.#.....#.....#.#.....#...........#\n"
+            "#......##..###..####.##..###.#########.#\n"
             "#.####.......................#.......#.#\n"
-            "#.####.#######.#####.#######.#.#####.#.#\n"
+            "#.####.##..###.##..#.##..###.#.##..#.#.#\n"
             "#S.....#.....#.#...#.#.....#...#...#.#.#\n"
             "#......#..Z..#.#.Z.#.#..Z..#####.Z.#.#.#\n"
             "########################################\n";
@@ -145,6 +145,10 @@ void GameWorld::restart() {
     mObjectiveComplete = false;
     mGameOver = false;
     mMissionComplete = false;
+    mMissionManager.resetObjectives();
+
+    int savedCharType = mPlayer.getCharacterType();
+    int savedCoins = mPlayer.getCoins();
 
     // Reset player position at spawn point
     Engine::Vec2 startPos(128.0f, mTileMap.getWorldHeight() - 150.0f);
@@ -153,67 +157,138 @@ void GameWorld::restart() {
     }
 
     mPlayer = Player(startPos);
+    mPlayer.setCharacterType(savedCharType);
+    mPlayer.addCoins(savedCoins);
     mCameraPos = mPlayer.getCenter();
+
+    // Populate map with initial Ammo Crates & Medkits so player can scavenge immediately
+    spawnMapSupplies(10, 5);
 
     // Start wave 1 immediately
     startNextWave();
 }
 
+void GameWorld::spawnMapSupplies(int minAmmoCrates, int minHealthPacks) {
+    const auto& floors = mTileMap.getWalkableTiles();
+    if (floors.empty()) return;
+
+    int existingAmmo = 0;
+    int existingHealth = 0;
+    for (const auto& p : mPickups) {
+        if (!p.isActive()) continue;
+        if (p.getType() == PickupType::HEALTH_PACK) existingHealth++;
+        else if (p.getType() == PickupType::AMMO_PISTOL ||
+                 p.getType() == PickupType::AMMO_RIFLE ||
+                 p.getType() == PickupType::AMMO_SHOTGUN ||
+                 p.getType() == PickupType::AMMO_SNIPER ||
+                 p.getType() == PickupType::AMMO_LMG) {
+            existingAmmo++;
+        }
+    }
+
+    int ammoToSpawn = std::max(0, minAmmoCrates - existingAmmo);
+    int healthToSpawn = std::max(0, minHealthPacks - existingHealth);
+
+    auto pickSafeTile = [&]() -> Engine::Vec2 {
+        for (int attempt = 0; attempt < 15; ++attempt) {
+            int idx = Engine::randomInt(0, static_cast<int>(floors.size() - 1));
+            Engine::Vec2 candidate = floors[idx];
+            if (candidate.distance(mPlayer.getCenter()) >= 140.0f) {
+                return candidate - Engine::Vec2(12.0f, 12.0f);
+            }
+        }
+        int idx = Engine::randomInt(0, static_cast<int>(floors.size() - 1));
+        return floors[idx] - Engine::Vec2(12.0f, 12.0f);
+    };
+
+    for (int i = 0; i < ammoToSpawn; ++i) {
+        spawnPickup(PickupType::AMMO_PISTOL, pickSafeTile(), 30);
+    }
+    for (int i = 0; i < healthToSpawn; ++i) {
+        spawnPickup(PickupType::HEALTH_PACK, pickSafeTile(), 35);
+    }
+}
+
 void GameWorld::startNextWave() {
+    if (mCurrentWave >= mTargetWaves) {
+        return;
+    }
+
     mCurrentWave++;
     mWaveInProgress = true;
     mBetweenWaveTimer = 0.0f;
     mWaveSpawnTimer = 0.0f;
 
-    // Wave progression
-    // Wave 1 = 5
-    // Each wave adds 2-3
-    mTotalZombiesInWave = 5 + (mCurrentWave - 1) * 3;
+    // Wave progression: Wave 1 = 6 zombies, Wave 2 = 9, Wave 3 = 12
+    mTotalZombiesInWave = 6 + (mCurrentWave - 1) * 3;
     mZombiesRemainingInWave = mTotalZombiesInWave;
 
-    const auto& level = mMissionManager.getCurrentLevel();
-    if (level.hasBoss && mCurrentWave == level.bossWave) {
-        // Last zombie of boss wave is a boss
-        // Already handled by type selection in spawnNextWaveZombie
-    }
-    mMissionManager.updateObjective(MissionObjective::Type::SURVIVE_WAVES, 1);
+    // Replenish map ammo & health supplies each wave so player never gets soft-locked
+    spawnMapSupplies(6, 3);
 
-    LOGI("Starting Wave %d (%d zombies incoming)", mCurrentWave, mTotalZombiesInWave);
+    LOGI("Starting Wave %d/%d (%d zombies incoming)", mCurrentWave, mTargetWaves, mTotalZombiesInWave);
 }
 
 void GameWorld::spawnNextWaveZombie() {
     if (mZombiesRemainingInWave <= 0) return;
 
-    // Choose zombie type based on current wave
+    // Choose varied zombie types starting right from Wave 1 so combat has immediate variety
     ZombieType type = ZombieType::NORMAL;
-
     const auto& level = mMissionManager.getCurrentLevel();
+    float roll = Engine::randomFloat(0.0f, 1.0f);
+
     if (level.hasBoss && mCurrentWave == level.bossWave && mZombiesRemainingInWave == 1) {
         type = ZombieType::BOSS;
-    } else if (mCurrentWave >= 8 && mZombiesRemainingInWave == 1) {
+    } else if (mCurrentWave >= 5 && mZombiesRemainingInWave == 1) {
         type = ZombieType::BOSS;
-    } else if (mCurrentWave >= 7 && Engine::randomFloat(0.0f, 1.0f) < 0.20f) {
-        type = ZombieType::ELITE;
-    } else if (mCurrentWave >= 5 && Engine::randomFloat(0.0f, 1.0f) < 0.25f) {
-        type = ZombieType::TANK;
-    } else if (mCurrentWave >= 3 && Engine::randomFloat(0.0f, 1.0f) < 0.35f) {
-        type = ZombieType::FAST;
+    } else if (mCurrentWave == 1) {
+        // Wave 1: Walkers + Fast Runners + 1 Tank Brute on final enemy
+        if (mZombiesRemainingInWave == 1) {
+            type = ZombieType::TANK;
+        } else if (roll < 0.35f) {
+            type = ZombieType::FAST;
+        }
+    } else if (mCurrentWave == 2) {
+        // Wave 2: Walkers, Runners, Tank Brutes, and Elite Stalkers
+        if (roll < 0.15f) type = ZombieType::ELITE;
+        else if (roll < 0.35f) type = ZombieType::TANK;
+        else if (roll < 0.65f) type = ZombieType::FAST;
+    } else {
+        // Wave 3+: Full horde mix
+        if (roll < 0.22f) type = ZombieType::ELITE;
+        else if (roll < 0.45f) type = ZombieType::TANK;
+        else if (roll < 0.72f) type = ZombieType::FAST;
     }
 
-    // Pick spawn location
+    // Pick a reachable spawn location away from immediate overlap with the player
     Engine::Vec2 spawnPos;
     const auto& zombieSpawns = mTileMap.getZombieSpawnPoints();
     if (!zombieSpawns.empty()) {
-        int idx = Engine::randomInt(0, static_cast<int>(zombieSpawns.size() - 1));
-        spawnPos = zombieSpawns[idx];
+        spawnPos = zombieSpawns[Engine::randomInt(0, static_cast<int>(zombieSpawns.size() - 1))];
+        for (int attempt = 0; attempt < 8; ++attempt) {
+            Engine::Vec2 candidate = zombieSpawns[Engine::randomInt(0, static_cast<int>(zombieSpawns.size() - 1))];
+            if (candidate.distance(mPlayer.getCenter()) >= 220.0f) {
+                spawnPos = candidate;
+                break;
+            }
+        }
+    } else if (!mTileMap.getWalkableTiles().empty()) {
+        const auto& floors = mTileMap.getWalkableTiles();
+        spawnPos = floors[Engine::randomInt(0, static_cast<int>(floors.size() - 1))];
     } else {
-        // Fallback: spawn at random distance from player
         float angle = Engine::randomFloat(0.0f, Engine::TWO_PI);
-        float dist = Engine::randomFloat(350.0f, 700.0f);
+        float dist = Engine::randomFloat(350.0f, 600.0f);
         spawnPos = mPlayer.getCenter() + Engine::Vec2::fromAngle(angle) * dist;
     }
 
-    spawnZombie(type, spawnPos);
+    // Center entity on tile to avoid corner snagging
+    auto zombie = Zombie::createZombie(type, spawnPos);
+    if (zombie) {
+        Engine::Vec2 sz = zombie->getSize();
+        zombie->setPosition(spawnPos - sz * 0.5f);
+        CollisionSystem::resolveEntityTileMap(*zombie, mTileMap);
+        mZombies.push_back(std::move(zombie));
+    }
     mZombiesRemainingInWave--;
 }
 
@@ -369,12 +444,23 @@ void GameWorld::update(float dt) {
             // Wave cleared!
             mWaveInProgress = false;
             mBetweenWaveTimer = 0.0f;
-            LOGI("Wave %d cleared!", mCurrentWave);
+            mMissionManager.updateObjective(MissionObjective::Type::SURVIVE_WAVES, 1);
+            LOGI("Wave %d/%d cleared!", mCurrentWave, mTargetWaves);
+
+            if (mCurrentWave >= mTargetWaves && !mMissionComplete) {
+                // All 3 waves conquered: complete level and award coins!
+                mObjectiveComplete = true;
+                mMissionComplete = true;
+                mPlayer.addCoins(mMissionManager.getCurrentLevel().rewardCoins);
+                LOGI("Mission Complete! %s conquered (+%d coins)!",
+                     mMissionManager.getCurrentLevel().name.c_str(),
+                     mMissionManager.getCurrentLevel().rewardCoins);
+            }
         }
-    } else {
-        // Between waves
+    } else if (!mMissionComplete && mCurrentWave < mTargetWaves) {
+        // Between waves (wait 2.5s before next wave)
         mBetweenWaveTimer += dt;
-        if (mBetweenWaveTimer >= 3.0f) {
+        if (mBetweenWaveTimer >= 2.5f) {
             startNextWave();
         }
     }
@@ -420,7 +506,6 @@ void GameWorld::checkCollisions() {
 
         if (playerBounds.intersects(pickup.getBounds())) {
             pickup.apply(mPlayer);
-            Engine::AudioManager::getInstance().playSound(Engine::SoundId::PICKUP);
         }
     }
 }
@@ -445,12 +530,13 @@ void GameWorld::onZombieDeath(const Engine::Vec2& position) {
     }
 
     float r = Engine::randomFloat(0.0f, 1.0f);
+    Engine::Vec2 dropPos = position - Engine::Vec2(12.0f, 12.0f);
     if (r < 0.25f) {
-        spawnPickup(PickupType::HEALTH_PACK, position, 25);
-    } else if (r < 0.65f) {
-        spawnPickup(PickupType::AMMO_PISTOL, position, 20);
+        spawnPickup(PickupType::HEALTH_PACK, dropPos, 30);
+    } else if (r < 0.75f) {
+        spawnPickup(PickupType::AMMO_PISTOL, dropPos, 24);
     } else {
-        spawnPickup(PickupType::COINS, position, Engine::randomInt(10, 40));
+        spawnPickup(PickupType::COINS, dropPos, Engine::randomInt(15, 45));
     }
 }
 

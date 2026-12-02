@@ -51,6 +51,7 @@ public:
     void addCoins(int amount) { mCoins += amount; }
 
     void heal(float amount);
+    bool addAmmoToFirearms(int amount);
 
     void setCharacterType(int type) { mCharacterType = type; }
     int getCharacterType() const { return mCharacterType; }
